@@ -26,8 +26,8 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a href="#/" className="logo" aria-label="Cheta – acasă">
-          🥂 Cheta
+        <a href="#/" className="logo" aria-label="Chetă – acasă">
+          🥂 Chetă
         </a>
         {user && (
           <div className="me">
