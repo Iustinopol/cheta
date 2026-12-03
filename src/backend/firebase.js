@@ -1,0 +1,141 @@
+// Backend real: Firebase Auth + Firestore. Se activează când există config în .env
+import { initializeApp } from 'firebase/app'
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  updateProfile,
+  signOut as fbSignOut,
+} from 'firebase/auth'
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  addDoc,
+  collection,
+  query,
+  where,
+  onSnapshot,
+  writeBatch,
+  arrayUnion,
+  serverTimestamp,
+} from 'firebase/firestore'
+import { CATALOG } from '../catalog.js'
+import { randomCode } from '../util.js'
+
+export const mode = 'firebase'
+
+const app = initializeApp({
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+})
+const auth = getAuth(app)
+const db = getFirestore(app)
+
+const toUser = (u) => (u ? { uid: u.uid, name: u.displayName || u.email?.split('@')[0] || 'Anonim', email: u.email } : null)
+
+// ---------- Auth ----------
+export const onAuthChange = (cb) => onAuthStateChanged(auth, (u) => cb(toUser(u)))
+
+export async function signUp(name, email, password) {
+  const cred = await createUserWithEmailAndPassword(auth, email, password)
+  await updateProfile(cred.user, { displayName: name.trim() })
+  await cred.user.reload()
+  // forțează reîmprospătarea numelui în UI
+  return toUser(auth.currentUser)
+}
+
+export const signIn = (email, password) => signInWithEmailAndPassword(auth, email, password)
+export const signInGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())
+export const signOut = () => fbSignOut(auth)
+export const currentUserFresh = () => toUser(auth.currentUser)
+
+// ---------- Camere ----------
+const roomRef = (id) => doc(db, 'rooms', id)
+const withId = (d) => ({ ...d.data(), id: d.id })
+const createdMs = (r) => r.createdAt?.toMillis?.() ?? r.createdAt ?? 0
+
+export const watchMyRooms = (uid, cb) =>
+  onSnapshot(query(collection(db, 'rooms'), where('members', 'array-contains', uid)), (s) =>
+    cb(s.docs.map(withId).sort((a, b) => createdMs(b) - createdMs(a))),
+  )
+
+export async function createRoom({ name, date }, user) {
+  let id = randomCode()
+  while ((await getDoc(roomRef(id))).exists()) id = randomCode()
+  await setDoc(roomRef(id), {
+    name,
+    date,
+    hostId: user.uid,
+    hostName: user.name,
+    members: [user.uid],
+    memberNames: { [user.uid]: user.name },
+    iban: '',
+    ibanName: user.name,
+    sharedCosts: [],
+    locked: false,
+    createdAt: serverTimestamp(),
+  })
+  // camera trebuie să existe înainte de produse (regulile verifică hostul)
+  const batch = writeBatch(db)
+  for (const { id: iid, ...it } of CATALOG) batch.set(doc(db, 'rooms', id, 'items', iid), { ...it, status: 'approved' })
+  await batch.commit()
+  return id
+}
+
+export async function getRoom(id) {
+  const s = await getDoc(roomRef(id))
+  return s.exists() ? withId(s) : null
+}
+
+export const joinRoom = (id, user) =>
+  updateDoc(roomRef(id), { members: arrayUnion(user.uid), [`memberNames.${user.uid}`]: user.name })
+
+export const watchRoom = (id, cb) =>
+  onSnapshot(
+    roomRef(id),
+    (s) => cb(s.exists() ? withId(s) : null),
+    () => cb(null),
+  )
+
+export const watchItems = (id, cb) =>
+  onSnapshot(
+    collection(db, 'rooms', id, 'items'),
+    (s) => cb(s.docs.map(withId)),
+    () => cb([]),
+  )
+
+export const watchPicks = (id, cb) =>
+  onSnapshot(
+    collection(db, 'rooms', id, 'picks'),
+    (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))),
+    () => cb({}),
+  )
+
+export const updateRoom = (id, patch) => updateDoc(roomRef(id), patch)
+
+export async function deleteRoom(id) {
+  await deleteDoc(roomRef(id))
+}
+
+export const addItem = (roomId, item) => addDoc(collection(db, 'rooms', roomId, 'items'), item)
+export const updateItem = (roomId, itemId, patch) => updateDoc(doc(db, 'rooms', roomId, 'items', itemId), patch)
+export const deleteItem = (roomId, itemId) => deleteDoc(doc(db, 'rooms', roomId, 'items', itemId))
+
+const pickRef = (roomId, uid) => doc(db, 'rooms', roomId, 'picks', uid)
+
+export const setQty = (roomId, user, itemId, qty) =>
+  setDoc(pickRef(roomId, user.uid), { name: user.name, qty: { [itemId]: qty } }, { merge: true })
+
+export const markPaid = (roomId, user, amount) =>
+  setDoc(pickRef(roomId, user.uid), { name: user.name, paidAmount: amount, paidAt: serverTimestamp() }, { merge: true })
+
+export const confirmPayment = (roomId, uid, amount) => updateDoc(pickRef(roomId, uid), { confirmedAmount: amount })
