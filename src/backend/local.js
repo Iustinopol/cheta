@@ -4,14 +4,30 @@
 import { CATALOG } from '../catalog.js'
 import { randomCode, randomId } from '../util.js'
 
+function safeStore(get) {
+  const mem = {}
+  const fallback = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => (mem[k] = String(v)), removeItem: (k) => delete mem[k] }
+  try {
+    const s = get()
+    s.setItem('__t', '1')
+    s.removeItem('__t')
+    return s
+  } catch {
+    return fallback
+  }
+}
+const ls = safeStore(() => window.localStorage)
+// utilizatorul curent: per tab dacă se poate, altfel per browser
+const ss = safeStore(() => window.sessionStorage)
+
 const KEY = 'cheta-db-v1'
 const USER_KEY = 'cheta-user'
 
-const load = () => JSON.parse(localStorage.getItem(KEY) || '{"rooms":{}}')
+const load = () => JSON.parse(ls.getItem(KEY) || '{"rooms":{}}')
 const listeners = new Set()
 const emit = () => listeners.forEach((f) => f())
 const save = (db) => {
-  localStorage.setItem(KEY, JSON.stringify(db))
+  ls.setItem(KEY, JSON.stringify(db))
   emit()
 }
 window.addEventListener('storage', (e) => {
@@ -40,7 +56,7 @@ function mutate(fn) {
 
 // ---------- Auth ----------
 const authListeners = new Set()
-const currentUser = () => JSON.parse(sessionStorage.getItem(USER_KEY) || 'null')
+const currentUser = () => JSON.parse(ss.getItem(USER_KEY) || 'null')
 
 export const mode = 'local'
 
@@ -54,12 +70,12 @@ export async function localLogin(name) {
   const clean = name.trim()
   const uid = 'u_' + clean.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '')
   const user = { uid, name: clean }
-  sessionStorage.setItem(USER_KEY, JSON.stringify(user))
+  ss.setItem(USER_KEY, JSON.stringify(user))
   authListeners.forEach((f) => f(user))
 }
 
 export async function signOut() {
-  sessionStorage.removeItem(USER_KEY)
+  ss.removeItem(USER_KEY)
   authListeners.forEach((f) => f(null))
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../backend/index.js'
 import { catById } from '../catalog.js'
 import { copy, lei, randomId } from '../util.js'
+import ConfirmButton from './ConfirmButton.jsx'
 
 export default function HostTab({ room, items, totals }) {
   const pending = items.filter((i) => i.status === 'pending')
@@ -155,17 +156,15 @@ export default function HostTab({ room, items, totals }) {
 
       <section className="card stack">
         <h3>Zonă periculoasă</h3>
-        <button
-          className="danger"
-          onClick={async () => {
-            if (confirm(`Ștergi definitiv camera „${room.name}”?`)) {
-              await api.deleteRoom(room.id)
-              location.hash = '#/'
-            }
+        <ConfirmButton
+          confirmText={`Sigur ștergi „${room.name}”? Apasă din nou`}
+          onConfirm={async () => {
+            await api.deleteRoom(room.id)
+            location.hash = '#/'
           }}
         >
           Șterge camera
-        </button>
+        </ConfirmButton>
       </section>
     </div>
   )

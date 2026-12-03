@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES } from '../catalog.js'
+import ConfirmButton from './ConfirmButton.jsx'
 
 export default function ItemForm({ title, note, initial, onSave, onCancel, onDelete }) {
   const [cat, setCat] = useState(initial?.cat || 'bere')
@@ -50,9 +51,9 @@ export default function ItemForm({ title, note, initial, onSave, onCancel, onDel
         </div>
         <div className="row end">
           {onDelete && (
-            <button type="button" className="danger" onClick={onDelete}>
+            <ConfirmButton onConfirm={onDelete} confirmText="Sigur?">
               Șterge
-            </button>
+            </ConfirmButton>
           )}
           <span className="grow" />
           <button type="button" className="link" onClick={onCancel}>

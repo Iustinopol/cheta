@@ -39,7 +39,7 @@ export default function App() {
       </header>
       {api.mode === 'local' && (
         <div className="demo-banner">
-          Mod demo: datele stau doar în acest browser. Deschide alt tab ca să simulezi un prieten.
+          Mod demo: datele stau doar pe acest dispozitiv. Ca să testezi ca alt prieten, apasă „Ieși” și intră cu alt nume.
         </div>
       )}
       <main>

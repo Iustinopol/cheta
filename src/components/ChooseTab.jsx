@@ -142,10 +142,8 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
           initial={editing}
           onCancel={() => setEditing(null)}
           onDelete={async () => {
-            if (confirm(`Ștergi „${editing.name}” din listă?`)) {
-              await api.deleteItem(room.id, editing.id)
-              setEditing(null)
-            }
+            await api.deleteItem(room.id, editing.id)
+            setEditing(null)
           }}
           onSave={async (data) => {
             await api.updateItem(room.id, editing.id, data)
