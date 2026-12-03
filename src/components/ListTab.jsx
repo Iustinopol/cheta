@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import api from '../backend/index.js'
 import { CATEGORIES } from '../catalog.js'
-import { analyze, copy, lei, round2, summaryText } from '../util.js'
+import { analyze, buyPlan, copy, lei, packOf, planText, round2, summaryText } from '../util.js'
 
 /** Lista comună: ce se cumpără, cine a vrut ce, acordul grupului. */
 export default function ListTab({ room, totals, user, isHost, picks }) {
@@ -180,6 +180,15 @@ export default function ListTab({ room, totals, user, isHost, picks }) {
 function ListRow({ e, room, isHost, name }) {
   const it = e.item
   const overridden = typeof it.finalQty === 'number'
+  const pk = packOf(it)
+  // dacă grupul e aproape de un bax întreg, arată cât ar costa în plus
+  let nudge = null
+  if (pk && it.buyMode !== 'unit' && e.finalQty % pk.n !== 0 && !it.bought) {
+    const target = Math.ceil(e.finalQty / pk.n) * pk.n
+    const plan = buyPlan(it, target)
+    const diff = plan.cost - e.cost
+    if (plan.got > e.plan.got && diff > 0.005 && diff <= 3 * (Number(it.price) || 0)) nudge = { plan, diff, more: plan.got - e.plan.got }
+  }
   const setFinal = (n) => api.updateItem(room.id, it.id, { finalQty: Math.max(0, Math.min(999, n)) })
   const [real, setReal] = useState(it.realCost ?? '')
   useEffect(() => setReal(it.realCost ?? ''), [it.realCost])
@@ -209,8 +218,21 @@ function ListRow({ e, room, isHost, name }) {
             <span className="muted">pus de host pentru toată lumea</span>
           )}
         </div>
+        {pk && it.buyMode !== 'unit' && e.plan.packs > 0 ? (
+          <div className="plan small">
+            📦 {e.finalQty} buc → <b>{planText(it, e.plan)}</b>
+            {e.plan.got > e.finalQty && <> · {e.plan.got - e.finalQty} în plus gratis</>}
+            {e.unitCost - e.cost > 0.005 && <> · economisiți {lei(e.unitCost - e.cost)}</>}
+          </div>
+        ) : null}
+        {nudge && (
+          <div className="plan hint small">
+            💡 Cu doar +{lei(nudge.diff)} luați {nudge.more} buc în plus ({planText(it, nudge.plan)}).
+          </div>
+        )}
         <div className="muted small">
-          {e.finalQty} × {lei(it.price)}
+          {e.plan?.packs ? `${e.finalQty} buc doriți` : `${e.finalQty} × ${lei(it.price)}`}
+          {pk && it.buyMode === 'unit' && <> · doar la bucată</>}
           {overridden && e.wished !== e.finalQty && <> · doriți {e.wished}, hostul a pus {e.finalQty}</>}
           {' · '}
           {e.everyone ? 'se împarte la toți' : e.who.length > 1 ? 'se împarte între cei care l-au ales' : `plătește ${name(e.who[0]?.uid)}`}
@@ -228,10 +250,25 @@ function ListRow({ e, room, isHost, name }) {
                 +
               </button>
             </div>
+            {pk && (
+              <button className="small-btn" onClick={() => setFinal(Math.ceil((e.finalQty + 1) / pk.n) * pk.n)} title="Rotunjește la următorul bax întreg">
+                → bax întreg
+              </button>
+            )}
             {overridden && (
               <button className="small-btn" onClick={() => api.updateItem(room.id, it.id, { finalQty: null })} title="Revino la suma dorințelor">
                 ↺ {e.wished}
               </button>
+            )}
+            {pk && (
+              <div className="seg sm">
+                <button className={it.buyMode !== 'unit' ? 'on' : ''} onClick={() => api.updateItem(room.id, it.id, { buyMode: 'best' })}>
+                  Bax dacă e mai ieftin
+                </button>
+                <button className={it.buyMode === 'unit' ? 'on' : ''} onClick={() => api.updateItem(room.id, it.id, { buyMode: 'unit' })}>
+                  Doar bucăți
+                </button>
+              </div>
             )}
             {e.wished > 0 && (
               <div className="seg sm">

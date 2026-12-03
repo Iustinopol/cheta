@@ -8,6 +8,7 @@ Aplicație pentru organizat petreceri (revelion etc.) cu prietenii:
   (proporțional) sau de toți; fiecare apasă „Sunt de acord”, iar acordul se resetează dacă lista se schimbă
 - **Oameni**: defalcarea exactă a sumei fiecăruia, însoțitori (+1) și o notă pentru grup
 - sugestii automate (spumant pentru miezul nopții, gheață, suc pentru tărie, apă, pahare, porții de băutură)
+- **baxuri**: fiecare alege bucăți (sau „+ bax”), iar aplicația calculează cea mai ieftină combinație de baxuri + bucăți pentru tot grupul (ex. 27 doze → 1 bax + 3 doze) și cât economisiți
 - produse noi pot fi propuse de oricine, iar hostul le aprobă
 - costuri comune (cabană etc.) împărțite după numărul de persoane
 - după cumpărături hostul bifează ce a luat și pune prețul real; sumele se recalculează (inclusiv bani de dat înapoi)

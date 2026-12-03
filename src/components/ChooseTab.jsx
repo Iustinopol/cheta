@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../backend/index.js'
 import { CATEGORIES, catById } from '../catalog.js'
-import { lei } from '../util.js'
+import { lei, packOf } from '../util.js'
 import ItemForm from './ItemForm.jsx'
 
 const POPULAR = { id: '_popular', label: 'Ce a ales grupul', icon: '⭐' }
@@ -89,6 +89,7 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
                 {c.items.map((it) => {
                   const mine = myQty[it.id] || 0
                   const g = totals.perItem[it.id]
+                  const pk = packOf(it)
                   return (
                     <li key={it.id} className={mine ? 'item chosen' : 'item'}>
                       <div className="item-info">
@@ -100,7 +101,17 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
                         </div>
                         <div className="muted small">
                           {it.size} · ~{lei(it.price)}
+                          {pk && (
+                            <span className="packinfo">
+                              {' · '}bax {pk.n} = {lei(pk.price)}
+                            </span>
+                          )}
                         </div>
+                        {pk && !locked && (
+                          <button className="small-btn bax-btn" onClick={() => setQty(it, mine + pk.n)} aria-label={`Adaugă un bax de ${it.name}`}>
+                            + bax ({pk.n})
+                          </button>
+                        )}
                         {g?.who.length > 0 && (
                           <div className="who small">
                             {g.who.map((w) => `${w.uid === user.uid ? 'tu' : name(w.uid)}${w.qty > 1 ? ` ×${w.qty}` : ''}`).join(', ')}

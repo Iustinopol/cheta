@@ -791,3 +791,22 @@ label.inline input {
     margin-left: 16px;
   }
 }
+
+/* ---------- baxuri ---------- */
+.packinfo {
+  color: #9fc6e8;
+}
+.bax-btn {
+  margin-top: 6px;
+  color: #9fc6e8;
+  border-color: #2b4a66;
+}
+.plan {
+  color: #9fc6e8;
+}
+.plan b {
+  color: #cfe6fa;
+}
+.plan.hint {
+  color: #f2d68c;
+}

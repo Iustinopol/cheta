@@ -15,6 +15,42 @@ export const EPS = 0.005
 export const SPIRITS = ['vodka', 'whisky', 'rom', 'gin', 'tequila', 'lichior']
 export const ALCOHOL = ['bere', 'vin', 'spumant', ...SPIRITS]
 
+/** Baxul unui produs, dacă e valid: { n: bucăți în bax, price: preț bax } */
+export const packOf = (item) => {
+  const n = Math.floor(Number(item?.pack?.n) || 0)
+  const price = Number(item?.pack?.price) || 0
+  return n > 1 && price > 0 ? { n, price } : null
+}
+
+/**
+ * Cum se cumpără `qty` bucăți: cea mai ieftină combinație de baxuri + bucăți
+ * (sau doar bucăți, dacă hostul a ales asta ori produsul nu are bax).
+ * Întoarce { packs, units, cost, got } — got = câte bucăți se cumpără efectiv (≥ qty).
+ */
+export function buyPlan(item, qty) {
+  const price = Number(item.price) || 0
+  const pk = packOf(item)
+  const unitsOnly = { packs: 0, units: qty, cost: qty * price, got: qty }
+  if (!pk || item.buyMode === 'unit' || qty <= 0) return unitsOnly
+  let best = unitsOnly
+  for (let k = 1; k <= Math.ceil(qty / pk.n); k++) {
+    const units = Math.max(0, qty - k * pk.n)
+    const cost = k * pk.price + units * price
+    // la preț egal preferăm baxul (primiți mai mult pe aceiași bani)
+    if (cost <= best.cost + 1e-9) best = { packs: k, units, cost, got: k * pk.n + units }
+  }
+  return best
+}
+
+/** ex. „2 baxuri (48 buc) + 3 buc” */
+export function planText(item, plan) {
+  const pk = packOf(item)
+  const parts = []
+  if (plan.packs) parts.push(`${plan.packs} ${plan.packs === 1 ? 'bax' : 'baxuri'} (${plan.packs * pk.n} buc)`)
+  if (plan.units || !plan.packs) parts.push(`${plan.units} buc`)
+  return parts.join(' + ')
+}
+
 /** Câte persoane reprezintă un membru (el + însoțitori). Între 1 și 10. */
 export const headsOf = (pick) => Math.min(10, Math.max(1, Math.floor(Number(pick?.people) || 1)))
 
@@ -61,7 +97,8 @@ export function computeTotals(room, items, picks) {
       continue
     }
     const price = Number(it.price) || 0
-    const estCost = finalQty * price
+    const plan = buyPlan(it, finalQty)
+    const estCost = plan.cost
     const real = num(it.realCost)
     const cost = real !== null && it.bought ? real : estCost
     const everyone = it.split === 'all' || wished === 0
@@ -70,14 +107,18 @@ export function computeTotals(room, items, picks) {
     const shares = splitOf(cost)
     const estShares = splitOf(estCost)
 
-    perItem[it.id] = { item: it, who, wished, finalQty, cost, estCost, everyone, shares, hasReal: real !== null && !!it.bought }
+    perItem[it.id] = {
+      item: it, who, wished, finalQty, plan, cost, estCost, everyone, shares,
+      unitCost: finalQty * price, // cât ar costa doar la bucată
+      hasReal: real !== null && !!it.bought,
+    }
     for (const [uid, amount] of Object.entries(shares)) {
       if (!perPerson[uid] || amount <= 0) continue
       perPerson[uid].itemsCost += amount
       perPerson[uid].itemsEst += estShares[uid] || 0
       perPerson[uid].lines.push({ item: it, qty: who.find((w) => w.uid === uid)?.qty || 0, everyone, amount })
     }
-    hashParts.push(`${it.id}:${finalQty}:${price}:${everyone ? 1 : 0}:${who.map((w) => w.uid + w.qty).join(',')}`)
+    hashParts.push(`${it.id}:${finalQty}:${price}:${plan.packs}x${packOf(it)?.price || 0}:${everyone ? 1 : 0}:${who.map((w) => w.uid + w.qty).join(',')}`)
   }
 
   const shared = (room.sharedCosts || []).reduce((s, c) => s + (Number(c.amount) || 0), 0)
@@ -188,10 +229,11 @@ export function analyze(totals) {
   const P = totals.totalHeads || 1
   const rows = Object.values(totals.perItem).filter((e) => !e.excluded)
   const by = (pred) => rows.filter((e) => pred(e.item))
-  const sumQty = (list) => list.reduce((s, e) => s + e.finalQty, 0)
-  const sumL = (list) => list.reduce((s, e) => s + litersOf(e.item) * e.finalQty, 0)
+  const got = (e) => e.plan?.got ?? e.finalQty
+  const sumQty = (list) => list.reduce((s, e) => s + got(e), 0)
+  const sumL = (list) => list.reduce((s, e) => s + litersOf(e.item) * got(e), 0)
 
-  const servings = rows.reduce((s, e) => s + servingsOf(e.item, e.finalQty), 0)
+  const servings = rows.reduce((s, e) => s + servingsOf(e.item, got(e)), 0)
   const alcohol = by((i) => ALCOHOL.includes(i.cat))
   const spirits = by((i) => SPIRITS.includes(i.cat))
   const spumant = by((i) => i.cat === 'spumant')
@@ -215,7 +257,7 @@ export function analyze(totals) {
   if (spiritBottles > 0 && mixL < mixNeed)
     tips.push({ cat: 'racoritoare', text: `Aveți ${spiritBottles} ${spiritBottles === 1 ? 'sticlă' : 'sticle'} de tărie, dar doar ${round2(mixL)} L de suc/tonic. Recomandat ~${mixNeed} L (1.5 L la o sticlă).` })
 
-  const iceKg = ice.reduce((s, e) => s + kgOf(e.item) * e.finalQty, 0)
+  const iceKg = ice.reduce((s, e) => s + kgOf(e.item) * got(e), 0)
   const iceNeed = Math.ceil(P * 0.5)
   if (alcohol.length && iceKg < iceNeed) tips.push({ cat: 'altele', text: `Gheață: ${iceKg} kg. Recomandat ~${iceNeed} kg (0.5 kg de persoană).` })
 
@@ -243,7 +285,8 @@ export function summaryText(room, totals) {
     const rows = Object.values(totals.perItem).filter((e) => !e.excluded && e.item.cat === c.id)
     if (!rows.length) continue
     L.push(`${c.icon} ${c.label}`)
-    for (const e of rows) L.push(`  • ${e.item.name} ${e.item.size ? `(${e.item.size}) ` : ''}×${e.finalQty} – ${lei(e.cost)}`)
+    for (const e of rows)
+      L.push(`  • ${e.item.name}${e.item.size ? ` (${e.item.size})` : ''}: ${e.plan?.packs ? planText(e.item, e.plan) : `×${e.finalQty}`} – ${lei(e.cost)}`)
   }
   for (const s of room.sharedCosts || []) L.push(`🏠 ${s.label} – ${lei(s.amount)}`)
   L.push('')

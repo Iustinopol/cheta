@@ -1,5 +1,6 @@
 // Catalog prestabilit. Prețurile sunt ESTIMATIVE (lei, magazin, 2026) —
 // hostul le poate modifica din aplicație pentru camera lui.
+// Format: [categorie, produs, ambalaj, preț bucată, [bucăți în bax, preț bax]?]
 
 export const CATEGORIES = [
   { id: 'bere', label: 'Bere', icon: '🍺' },
@@ -20,20 +21,19 @@ export const CATEGORIES = [
 
 const raw = [
   // Bere
-  ['bere', 'Ursus', 'Doză 0.5L', 5.5],
-  ['bere', 'Timișoreana', 'Doză 0.5L', 5],
-  ['bere', 'Ciuc', 'Doză 0.5L', 4.5],
-  ['bere', 'Bergenbier', 'Doză 0.5L', 4.5],
-  ['bere', 'Skol', 'Doză 0.5L', 4],
-  ['bere', 'Tuborg', 'Doză 0.5L', 6],
-  ['bere', 'Carlsberg', 'Doză 0.5L', 6.5],
-  ['bere', 'Heineken', 'Doză 0.5L', 7],
-  ['bere', 'Stella Artois', 'Doză 0.5L', 7.5],
-  ['bere', 'Silva', 'Doză 0.5L', 7],
-  ['bere', 'Peroni', 'Sticlă 0.33L', 7],
-  ['bere', 'Corona', 'Sticlă 0.355L', 8],
-  ['bere', 'Ursus bax', '6 × 0.5L', 30],
-  ['bere', 'Ursus Cooler (fără alcool)', 'Doză 0.5L', 6],
+  ['bere', 'Ursus', 'Doză 0.5L', 5.5, [24, 110]],
+  ['bere', 'Timișoreana', 'Doză 0.5L', 5, [24, 100]],
+  ['bere', 'Ciuc', 'Doză 0.5L', 4.5, [24, 90]],
+  ['bere', 'Bergenbier', 'Doză 0.5L', 4.5, [24, 88]],
+  ['bere', 'Skol', 'Doză 0.5L', 4, [24, 80]],
+  ['bere', 'Tuborg', 'Doză 0.5L', 6, [24, 120]],
+  ['bere', 'Carlsberg', 'Doză 0.5L', 6.5, [24, 130]],
+  ['bere', 'Heineken', 'Doză 0.5L', 7, [24, 145]],
+  ['bere', 'Stella Artois', 'Doză 0.5L', 7.5, [24, 155]],
+  ['bere', 'Silva', 'Doză 0.5L', 7, [24, 140]],
+  ['bere', 'Peroni', 'Sticlă 0.33L', 7, [24, 150]],
+  ['bere', 'Corona', 'Sticlă 0.355L', 8, [24, 170]],
+  ['bere', 'Ursus Cooler (fără alcool)', 'Doză 0.5L', 6, [24, 120]],
 
   // Vin
   ['vin', 'Jidvei Fetească Regală', 'Sticlă 0.75L', 30],
@@ -48,8 +48,8 @@ const raw = [
   ['vin', 'Vin la bag-in-box', '3L', 60],
 
   // Spumant
-  ['spumant', 'Zarea', 'Sticlă 0.75L', 25],
-  ['spumant', 'Angelli', 'Sticlă 0.75L', 30],
+  ['spumant', 'Zarea', 'Sticlă 0.75L', 25, [6, 140]],
+  ['spumant', 'Angelli', 'Sticlă 0.75L', 30, [6, 170]],
   ['spumant', 'Jidvei Spumant', 'Sticlă 0.75L', 38],
   ['spumant', 'Bolla Prosecco', 'Sticlă 0.75L', 45],
   ['spumant', 'Martini Prosecco', 'Sticlă 0.75L', 50],
@@ -106,24 +106,23 @@ const raw = [
   ['lichior', 'Pălincă / țuică', 'Sticlă 0.7L', 70],
 
   // Răcoritoare
-  ['racoritoare', 'Coca-Cola', 'PET 2L', 11],
-  ['racoritoare', 'Coca-Cola Zero', 'PET 2L', 11],
-  ['racoritoare', 'Pepsi', 'PET 2L', 10],
-  ['racoritoare', 'Fanta Portocale', 'PET 2L', 10],
-  ['racoritoare', 'Sprite', 'PET 2L', 10],
-  ['racoritoare', 'Schweppes Tonic', 'PET 1.5L', 9],
-  ['racoritoare', 'Schweppes Bitter Lemon', 'PET 1.5L', 9],
+  ['racoritoare', 'Coca-Cola', 'PET 2L', 11, [6, 60]],
+  ['racoritoare', 'Coca-Cola Zero', 'PET 2L', 11, [6, 60]],
+  ['racoritoare', 'Pepsi', 'PET 2L', 10, [6, 54]],
+  ['racoritoare', 'Fanta Portocale', 'PET 2L', 10, [6, 54]],
+  ['racoritoare', 'Sprite', 'PET 2L', 10, [6, 54]],
+  ['racoritoare', 'Schweppes Tonic', 'PET 1.5L', 9, [6, 48]],
+  ['racoritoare', 'Schweppes Bitter Lemon', 'PET 1.5L', 9, [6, 48]],
   ['racoritoare', 'Granini suc portocale', 'Cutie 1L', 12],
   ['racoritoare', 'Cappy pere/piersici', 'Cutie 1L', 11],
-  ['racoritoare', 'Red Bull', 'Doză 0.25L', 7.5],
-  ['racoritoare', 'Monster', 'Doză 0.5L', 8],
-  ['racoritoare', 'Hell', 'Doză 0.25L', 3.5],
+  ['racoritoare', 'Red Bull', 'Doză 0.25L', 7.5, [24, 160]],
+  ['racoritoare', 'Monster', 'Doză 0.5L', 8, [12, 90]],
+  ['racoritoare', 'Hell', 'Doză 0.25L', 3.5, [24, 72]],
 
   // Apă
-  ['apa', 'Dorna plată', 'PET 2L', 4.5],
-  ['apa', 'Borsec minerală', 'PET 2L', 5],
-  ['apa', 'Aqua Carpatica plată', 'PET 1.5L', 5],
-  ['apa', 'Dorna bax', '6 × 2L', 25],
+  ['apa', 'Dorna plată', 'PET 2L', 4.5, [6, 22]],
+  ['apa', 'Borsec minerală', 'PET 2L', 5, [6, 25]],
+  ['apa', 'Aqua Carpatica plată', 'PET 1.5L', 5, [6, 26]],
 
   // Mâncare
   ['mancare', 'Mici', '10 buc', 30],
@@ -164,12 +163,13 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 
-export const CATALOG = raw.map(([cat, name, size, price]) => ({
+export const CATALOG = raw.map(([cat, name, size, price, pack]) => ({
   id: `${cat}-${slug(name)}-${slug(size)}`,
   cat,
   name,
   size,
   price,
+  ...(pack ? { pack: { n: pack[0], price: pack[1] } } : {}),
 }))
 
 export const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]))

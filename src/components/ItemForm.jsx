@@ -7,9 +7,14 @@ export default function ItemForm({ title, note, initial, onSave, onCancel, onDel
   const [name, setName] = useState(initial?.name || '')
   const [size, setSize] = useState(initial?.size || '')
   const [price, setPrice] = useState(initial?.price ?? '')
+  const [packN, setPackN] = useState(initial?.pack?.n ?? '')
+  const [packPrice, setPackPrice] = useState(initial?.pack?.price ?? '')
   const [busy, setBusy] = useState(false)
 
-  const valid = name.trim() && Number(price) >= 0 && price !== ''
+  const pn = Math.floor(Number(packN) || 0)
+  const pp = Number(String(packPrice).replace(',', '.')) || 0
+  const packOk = (packN === '' && packPrice === '') || (pn > 1 && pp > 0)
+  const valid = name.trim() && Number(price) >= 0 && price !== '' && packOk
 
   return (
     <div className="modal-bg" onClick={onCancel}>
@@ -20,7 +25,13 @@ export default function ItemForm({ title, note, initial, onSave, onCancel, onDel
           e.preventDefault()
           if (!valid) return
           setBusy(true)
-          await onSave({ cat, name: name.trim(), size: size.trim(), price: Math.round(Number(price) * 100) / 100 })
+          await onSave({
+            cat,
+            name: name.trim(),
+            size: size.trim(),
+            price: Math.round(Number(price) * 100) / 100,
+            pack: pn > 1 && pp > 0 ? { n: pn, price: Math.round(pp * 100) / 100 } : null,
+          })
         }}
       >
         <h3>{title}</h3>
@@ -49,6 +60,23 @@ export default function ItemForm({ title, note, initial, onSave, onCancel, onDel
             <input type="number" min="0" step="0.5" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </label>
         </div>
+        <div className="row">
+          <label>
+            Bax: bucăți (opțional)
+            <input type="number" min="2" step="1" inputMode="numeric" placeholder="ex. 24" value={packN} onChange={(e) => setPackN(e.target.value)} />
+          </label>
+          <label>
+            Preț bax (lei)
+            <input type="number" min="0" step="0.5" inputMode="decimal" placeholder="ex. 110" value={packPrice} onChange={(e) => setPackPrice(e.target.value)} />
+          </label>
+        </div>
+        {!packOk && <div className="error">Completează ambele câmpuri pentru bax (minim 2 bucăți), sau lasă-le goale.</div>}
+        {pn > 1 && pp > 0 && Number(price) > 0 && (
+          <p className="muted small">
+            La bax: {(pp / pn).toFixed(2)} lei/buc față de {Number(price).toFixed(2)} lei/buc la bucată
+            {pp / pn < Number(price) ? ` (−${Math.round((1 - pp / pn / Number(price)) * 100)}%)` : ' (nu e mai ieftin)'}.
+          </p>
+        )}
         <div className="row end">
           {onDelete && (
             <ConfirmButton onConfirm={onDelete} confirmText="Sigur?">
