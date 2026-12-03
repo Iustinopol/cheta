@@ -1,5 +1,7 @@
 # 🥂 Chetă
 
+**👉 Deschide aplicația: https://iustinopol.github.io/cheta/**
+
 **Petrecerea se organizează singură.** O aplicație web (merge din browser, pe telefon) în care tu și prietenii voștri alegeți împreună ce beți și ce mâncați la revelion sau la orice petrecere, vedeți cât dă fiecare și strângeți banii la host prin IBAN.
 
 <p align="center">
@@ -38,22 +40,30 @@ npm run dev
 
 Fără fișier `.env`, aplicația rulează în **mod demo**: datele stau doar în browser. Ca să simulezi mai mulți prieteni, apasă „Ieși” și intră cu alt nume.
 
-## Punere online cu Firebase (gratuit pentru un grup de prieteni)
+## Publicare
+
+Aplicația se publică automat pe **GitHub Pages** la fiecare push pe `main` (vezi `.github/workflows/deploy.yml`). Pe telefon poate fi adăugată pe ecranul principal ca o aplicație („Adaugă pe ecranul principal”).
+
+Ca prietenii să vadă aceleași date, aplicația are nevoie de **Firebase** (gratuit). Fără Firebase rulează în modul demo.
+
+## Firebase (gratuit pentru un grup de prieteni)
 
 1. Creează un proiect pe [console.firebase.google.com](https://console.firebase.google.com).
 2. **Authentication → Get started** → activează **Email/Password** și **Google**.
 3. **Firestore Database → Create database** (locația `eur3`, mod *production*).
-4. **Project settings → Your apps → Web** → copiază valorile în `.env` (vezi `.env.example`).
-5. Publică:
+4. **Project settings → Your apps → Web** → copiază cele 4 valori (`apiKey`, `authDomain`, `projectId`, `appId`):
+   - pentru GitHub Pages: în repository, **Settings → Secrets and variables → Actions → Variables**, ca `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`;
+   - pentru rulare locală: în `.env` (vezi `.env.example`).
+5. **Authentication → Settings → Authorized domains** → adaugă `iustinopol.github.io`.
+6. Publică regulile de securitate:
 
    ```bash
    npx firebase-tools login
    npx firebase-tools use --add
-   npm run build
-   npx firebase-tools deploy
+   npx firebase-tools deploy --only firestore:rules
    ```
 
-Aplicația va fi la `https://<proiect>.web.app`. Regulile din `firestore.rules` se publică odată cu ea și garantează că doar membrii văd camera, doar hostul modifică prețurile, aprobă produse și confirmă plăți, iar fiecare își poate schimba doar propriile alegeri.
+Regulile din `firestore.rules` garantează că doar membrii văd camera, doar hostul modifică prețurile, aprobă produse și confirmă plăți, iar fiecare își poate schimba doar propriile alegeri.
 
 ## Teste
 
