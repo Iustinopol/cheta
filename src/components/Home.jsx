@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../backend/index.js'
+import { fmtDate } from '../util.js'
 
 export default function Home({ user }) {
   const [rooms, setRooms] = useState(null)
@@ -45,8 +46,7 @@ export default function Home({ user }) {
                 <div>
                   <strong>{r.name}</strong>
                   <div className="muted small">
-                    {r.date && new Date(r.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })}
-                    {' · '}
+                    {r.date && <>{fmtDate(r.date, { day: 'numeric', month: 'long', year: 'numeric' })} · </>}
                     {r.members.length} {r.members.length === 1 ? 'persoană' : 'persoane'}
                     {r.hostId === user.uid && ' · tu ești host'}
                   </div>

@@ -4,39 +4,56 @@ import { CATEGORIES, catById } from '../catalog.js'
 import { lei } from '../util.js'
 import ItemForm from './ItemForm.jsx'
 
+const POPULAR = { id: '_popular', label: 'Ce a ales grupul', icon: '⭐' }
+
 export default function ChooseTab({ room, items, picks, totals, user, isHost }) {
   const [search, setSearch] = useState('')
   const [onlyMine, setOnlyMine] = useState(false)
-  const [open, setOpen] = useState({})
+  const [open, setOpen] = useState({ _popular: true })
   const [proposing, setProposing] = useState(false)
   const [editing, setEditing] = useState(null)
 
   const myQty = picks[user.uid]?.qty || {}
   const locked = room.locked
   const q = search.trim().toLowerCase()
+  const name = (uid) => room.memberNames?.[uid] || '?'
 
+  const myPending = items.filter((i) => i.status === 'pending' && i.proposedBy === user.uid)
   const visible = items.filter((it) => {
-    if (it.status === 'pending' && !isHost && it.proposedBy !== user.uid) return false
-    if (it.status === 'pending' && isHost) return false // hostul le vede în tab-ul Host
+    if (it.status !== 'approved') return false
     if (onlyMine && !myQty[it.id]) return false
     if (q && !`${it.name} ${it.size} ${catById[it.cat]?.label}`.toLowerCase().includes(q)) return false
     return true
   })
+  const sortFn = (a, b) => a.price - b.price || a.name.localeCompare(b.name)
 
-  const byCat = CATEGORIES.map((c) => ({
-    ...c,
-    items: visible.filter((i) => i.cat === c.id).sort((a, b) => a.price - b.price || a.name.localeCompare(b.name)),
-  })).filter((c) => c.items.length)
+  const popular = visible
+    .filter((it) => totals.perItem[it.id]?.wished > 0 || totals.perItem[it.id]?.finalQty > 0)
+    .sort((a, b) => (totals.perItem[b.id]?.who.length || 0) - (totals.perItem[a.id]?.who.length || 0) || sortFn(a, b))
+
+  const groups = [
+    ...(!q && !onlyMine && popular.length ? [{ ...POPULAR, items: popular }] : []),
+    ...CATEGORIES.map((c) => ({ ...c, items: visible.filter((i) => i.cat === c.id).sort(sortFn) })).filter((c) => c.items.length),
+  ]
 
   const setQty = (it, n) => {
     if (locked) return
     api.setQty(room.id, user, it.id, Math.max(0, Math.min(99, n)))
   }
-
   const isOpen = (id) => open[id] ?? (!!q || onlyMine)
+  const myCount = Object.values(myQty).reduce((s, n) => s + (Number(n) || 0), 0)
 
   return (
     <div className="stack">
+      {!locked && myCount === 0 && (
+        <div className="intro card">
+          <strong>Cum funcționează</strong>
+          <p className="muted small">
+            Alege ce ți-ar plăcea să fie la petrecere și câte bucăți. Vezi în timp real ce au ales ceilalți. Dacă mai mulți vor
+            același produs, costul se împarte între ei. Lista finală o stabilește hostul cu voi în tab-ul „Listă”.
+          </p>
+        </div>
+      )}
       <div className="toolbar">
         <input placeholder="Caută (ex. vodka, Ursus, chips)…" value={search} onChange={(e) => setSearch(e.target.value)} />
         <label className="check">
@@ -44,20 +61,26 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
         </label>
       </div>
 
-      {byCat.length === 0 && <p className="muted center">Nimic găsit.</p>}
+      {myPending.length > 0 && (
+        <div className="notice">
+          Propunerile tale așteaptă aprobarea hostului: {myPending.map((i) => i.name).join(', ')}
+        </div>
+      )}
 
-      {byCat.map((c) => {
+      {groups.length === 0 && <p className="muted center">Nimic găsit.</p>}
+
+      {groups.map((c) => {
         const chosen = c.items.reduce((s, it) => s + (myQty[it.id] || 0), 0)
-        const groupQty = c.items.reduce((s, it) => s + (totals.perItem[it.id]?.qty || 0), 0)
+        const groupQty = c.items.reduce((s, it) => s + (totals.perItem[it.id]?.wished || 0), 0)
         return (
-          <section key={c.id} className="cat">
-            <button className="cat-head" onClick={() => setOpen({ ...open, [c.id]: !isOpen(c.id) })}>
+          <section key={c.id} className={`cat ${c.id === '_popular' ? 'popular' : ''}`}>
+            <button className="cat-head" onClick={() => setOpen({ ...open, [c.id]: !isOpen(c.id) })} aria-expanded={isOpen(c.id)}>
               <span>
                 {c.icon} {c.label}
               </span>
               <span className="muted small">
-                {chosen > 0 && <span className="pill">tu: {chosen}</span>}
-                {groupQty > 0 && <span className="pill dim">grup: {groupQty}</span>}
+                {chosen > 0 && c.id !== '_popular' && <span className="pill">tu: {chosen}</span>}
+                {groupQty > 0 && c.id !== '_popular' && <span className="pill dim">grup: {groupQty}</span>}
                 {isOpen(c.id) ? '▴' : '▾'}
               </span>
             </button>
@@ -65,45 +88,39 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
               <ul className="items">
                 {c.items.map((it) => {
                   const mine = myQty[it.id] || 0
-                  const group = totals.perItem[it.id]
+                  const g = totals.perItem[it.id]
                   return (
                     <li key={it.id} className={mine ? 'item chosen' : 'item'}>
                       <div className="item-info">
                         <div>
                           <strong>{it.name}</strong>
-                          {it.status === 'pending' && <span className="pill warn">așteaptă aprobare</span>}
+                          {c.id === '_popular' && <span className="muted small"> · {catById[it.cat]?.label}</span>}
+                          {g?.excluded && <span className="pill warn">scos de host</span>}
+                          {g?.everyone && !g.excluded && <span className="pill dim">la toți</span>}
                         </div>
                         <div className="muted small">
                           {it.size} · ~{lei(it.price)}
-                          {group && (
-                            <>
-                              {' · '}
-                              grup: {group.qty} buc
-                            </>
-                          )}
                         </div>
-                        {group && (
+                        {g?.who.length > 0 && (
                           <div className="who small">
-                            {group.who.map((w) => `${room.memberNames?.[w.uid] || '?'}${w.qty > 1 ? ` ×${w.qty}` : ''}`).join(', ')}
+                            {g.who.map((w) => `${w.uid === user.uid ? 'tu' : name(w.uid)}${w.qty > 1 ? ` ×${w.qty}` : ''}`).join(', ')}
                           </div>
                         )}
                       </div>
-                      {isHost && (
-                        <button className="icon" title="Editează" onClick={() => setEditing(it)}>
+                      {isHost && !locked && (
+                        <button className="icon" title="Editează produsul" aria-label={`Editează ${it.name}`} onClick={() => setEditing(it)}>
                           ✎
                         </button>
                       )}
-                      {it.status === 'approved' && (
-                        <div className="qty">
-                          <button disabled={locked || !mine} onClick={() => setQty(it, mine - 1)} aria-label="Mai puțin">
-                            −
-                          </button>
-                          <span>{mine}</span>
-                          <button disabled={locked} onClick={() => setQty(it, mine + 1)} aria-label="Mai mult">
-                            +
-                          </button>
-                        </div>
-                      )}
+                      <div className="qty">
+                        <button disabled={locked || !mine} onClick={() => setQty(it, mine - 1)} aria-label={`Mai puțin ${it.name}`}>
+                          −
+                        </button>
+                        <span>{mine}</span>
+                        <button disabled={locked} onClick={() => setQty(it, mine + 1)} aria-label={`Mai mult ${it.name}`}>
+                          +
+                        </button>
+                      </div>
                     </li>
                   )
                 })}
@@ -115,7 +132,7 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
 
       {!locked && (
         <button className="secondary" onClick={() => setProposing(true)}>
-          + {isHost ? 'Adaugă produs' : 'Propune un produs care lipsește'}
+          + {isHost ? 'Adaugă un produs' : 'Propune un produs care lipsește'}
         </button>
       )}
 

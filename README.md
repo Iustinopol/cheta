@@ -3,11 +3,17 @@
 Aplicație pentru organizat petreceri (revelion etc.) cu prietenii:
 - fiecare își face cont și intră într-o cameră creată de host (link sau cod)
 - listă prestabilită cu ~110 produse (bere, vin, vodka, whisky, mâncare…) cu branduri și prețuri estimative
-- fiecare alege ce vrea și câte bucăți; se vede cine ce a ales și totalul
+- fiecare alege ce vrea și câte bucăți; se vede în timp real cine ce a ales
+- **Listă comună**: hostul ajustează cantitatea finală și dacă un produs se plătește de cei care l-au ales
+  (proporțional) sau de toți; fiecare apasă „Sunt de acord”, iar acordul se resetează dacă lista se schimbă
+- **Oameni**: defalcarea exactă a sumei fiecăruia, însoțitori (+1) și o notă pentru grup
+- sugestii automate (spumant pentru miezul nopții, gheață, suc pentru tărie, apă, pahare, porții de băutură)
 - produse noi pot fi propuse de oricine, iar hostul le aprobă
-- costuri comune (cabană etc.) împărțite egal
+- costuri comune (cabană etc.) împărțite după numărul de persoane
+- după cumpărături hostul bifează ce a luat și pune prețul real; sumele se recalculează (inclusiv bani de dat înapoi)
 - hostul pune IBAN-ul (și opțional Revolut); fiecare apasă „Am trimis”, hostul confirmă
-- hostul poate închide alegerile când lista e finală
+- rezumat gata de trimis pe WhatsApp
+- sumele pe persoane sunt rotunjite astfel încât adunate să dea exact totalul
 
 ## Rulare locală (mod demo, fără cont Firebase)
 

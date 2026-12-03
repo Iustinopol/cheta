@@ -1,0 +1,288 @@
+import { useEffect, useMemo, useState } from 'react'
+import api from '../backend/index.js'
+import { CATEGORIES } from '../catalog.js'
+import { analyze, copy, lei, round2, summaryText } from '../util.js'
+
+/** Lista comună: ce se cumpără, cine a vrut ce, acordul grupului. */
+export default function ListTab({ room, totals, user, isHost, picks }) {
+  const [copied, setCopied] = useState(false)
+  const info = useMemo(() => analyze(totals), [totals])
+  const me = totals.perPerson[user.uid]
+  const name = (uid) => room.memberNames?.[uid] || '?'
+  const rows = Object.values(totals.perItem)
+  const counted = rows.filter((e) => !e.excluded)
+  const excluded = rows.filter((e) => e.excluded)
+  const agreedNames = totals.members.filter((u) => totals.perPerson[u].agreed).map(name)
+  const waiting = totals.members.filter((u) => !totals.perPerson[u].agreed).map(name)
+  const text = summaryText(room, totals)
+
+  return (
+    <div className="stack-lg">
+      <div className="stats">
+        <div className="stat">
+          <div className="muted small">{totals.anyReal ? 'Total (cu prețuri reale)' : 'Total estimat'}</div>
+          <strong>{lei(totals.grand)}</strong>
+        </div>
+        <div className="stat">
+          <div className="muted small">Persoane</div>
+          <strong>{totals.totalHeads}</strong>
+        </div>
+        <div className="stat">
+          <div className="muted small">Medie / pers.</div>
+          <strong>{lei(totals.totalHeads ? totals.grand / totals.totalHeads : 0)}</strong>
+        </div>
+      </div>
+
+      {/* Acordul grupului */}
+      <section className={`card stack agree ${me.agreed ? 'is-agreed' : ''}`}>
+        <div className="row between wrap">
+          <h3>Sunteți de acord cu lista?</h3>
+          <span className="pill">
+            {totals.agreedCount}/{totals.members.length} de acord
+          </span>
+        </div>
+        <div className="progress">
+          <div style={{ width: `${(100 * totals.agreedCount) / Math.max(1, totals.members.length)}%` }} />
+        </div>
+        <p className="muted small">
+          {agreedNames.length > 0 && <>✓ {agreedNames.join(', ')}. </>}
+          {waiting.length > 0 && <>Așteptăm: {waiting.join(', ')}.</>}
+        </p>
+        <p className="muted small">
+          Uită-te pe listă și pe cât dai tu ({lei(me.total)}). Dacă se schimbă ceva (cantități, prețuri, cine ce a ales),
+          acordul se resetează automat și toată lumea trebuie să confirme din nou.
+        </p>
+        {me.agreed ? (
+          <button className="secondary" onClick={() => api.updateMyPick(room.id, user, { agreedHash: '' })}>
+            ✓ Ești de acord · retrage
+          </button>
+        ) : (
+          <button className="primary" disabled={counted.length === 0} onClick={() => api.updateMyPick(room.id, user, { agreedHash: totals.listHash })}>
+            Sunt de acord cu lista și cu partea mea
+          </button>
+        )}
+      </section>
+
+      {info.tips.length > 0 && (
+        <section className="card stack tips">
+          <h3>💡 Poate ați uitat</h3>
+          <ul>
+            {info.tips.map((t, i) => (
+              <li key={i}>{t.text}</li>
+            ))}
+          </ul>
+          {info.servings > 0 && (
+            <p className="muted small">
+              Băutură pe listă: ~{Math.round(info.servings)} porții (≈{Math.round(info.perHead)} de persoană). O porție = o bere
+              0.5L, un pahar de vin sau 50 ml de tărie.
+            </p>
+          )}
+        </section>
+      )}
+
+      <section className="card">
+        <div className="row between wrap">
+          <h3>🛒 Ce se cumpără</h3>
+          {isHost && <span className="muted small">Poți ajusta cantitățile și cum se împart</span>}
+        </div>
+        {counted.length === 0 && <p className="muted" style={{ marginTop: 10 }}>Încă nu a ales nimeni nimic. Mergi la „Alege”.</p>}
+        {CATEGORIES.map((c) => {
+          const list = counted.filter((e) => e.item.cat === c.id).sort((a, b) => b.cost - a.cost)
+          if (!list.length) return null
+          return (
+            <div key={c.id} className="lgroup">
+              <div className="tgroup-head">
+                <span>
+                  {c.icon} {c.label}
+                </span>
+                <span className="muted">{lei(list.reduce((s, e) => s + e.cost, 0))}</span>
+              </div>
+              {list.map((e) => (
+                <ListRow key={e.item.id} e={e} room={room} isHost={isHost} name={name} />
+              ))}
+            </div>
+          )
+        })}
+
+        {(room.sharedCosts || []).length > 0 && (
+          <div className="lgroup">
+            <div className="tgroup-head">
+              <span>🏠 Costuri comune (la toți)</span>
+              <span className="muted">{lei(totals.shared)}</span>
+            </div>
+            {room.sharedCosts.map((s) => (
+              <div key={s.id} className="lrow simple">
+                <span>{s.label}</span>
+                <span className="num">{lei(s.amount)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grand">
+          <span>Total</span>
+          <strong>{lei(totals.grand)}</strong>
+        </div>
+        {totals.anyReal && round2(totals.estGrand) !== round2(totals.grand) && (
+          <p className="muted small right">
+            Estimat inițial: {lei(totals.estGrand)} · diferență {totals.grand > totals.estGrand ? '+' : ''}
+            {lei(totals.grand - totals.estGrand)}
+          </p>
+        )}
+
+        {excluded.length > 0 && (
+          <div className="lgroup">
+            <div className="tgroup-head muted">
+              <span>Scoase de host (nu se cumpără)</span>
+            </div>
+            {excluded.map((e) => (
+              <div key={e.item.id} className="lrow simple muted">
+                <span>
+                  <s>{e.item.name}</s> <span className="small">· voiau: {e.who.map((w) => `${name(w.uid)} ×${w.qty}`).join(', ') || '—'}</span>
+                </span>
+                {isHost && (
+                  <button className="small-btn" onClick={() => api.updateItem(room.id, e.item.id, { finalQty: null })}>
+                    Pune înapoi
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="card stack">
+        <h3>Trimite rezumatul pe grup</h3>
+        <p className="muted small">Lista de cumpărături, cât dă fiecare și IBAN-ul, gata de lipit pe WhatsApp.</p>
+        <pre className="summary">{text}</pre>
+        <div className="row wrap">
+          <button
+            className="secondary"
+            onClick={async () => {
+              if (await copy(text)) {
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              }
+            }}
+          >
+            {copied ? 'Copiat ✓' : 'Copiază textul'}
+          </button>
+          <a className="btn secondary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+            Deschide în WhatsApp
+          </a>
+        </div>
+      </section>
+      <PicksFreshness picks={picks} />
+    </div>
+  )
+}
+
+function ListRow({ e, room, isHost, name }) {
+  const it = e.item
+  const overridden = typeof it.finalQty === 'number'
+  const setFinal = (n) => api.updateItem(room.id, it.id, { finalQty: Math.max(0, Math.min(999, n)) })
+  const [real, setReal] = useState(it.realCost ?? '')
+  useEffect(() => setReal(it.realCost ?? ''), [it.realCost])
+
+  const saveReal = () => {
+    const v = real === '' ? null : Math.max(0, Number(String(real).replace(',', '.')))
+    if (v !== null && !isFinite(v)) return
+    if (v !== (it.realCost ?? null)) api.updateItem(room.id, it.id, { realCost: v === null ? null : round2(v) })
+  }
+
+  return (
+    <div className={`lrow ${it.bought ? 'bought' : ''}`}>
+      <div className="lrow-main">
+        <div className="lrow-title">
+          <strong>{it.name}</strong> <span className="muted small">{it.size}</span>
+          {it.bought && <span className="pill ok">cumpărat</span>}
+        </div>
+        <div className="small who-list">
+          {e.who.length > 0 ? (
+            e.who.map((w) => (
+              <span key={w.uid} className="chip">
+                {name(w.uid)}
+                {w.qty > 1 && <b> ×{w.qty}</b>}
+              </span>
+            ))
+          ) : (
+            <span className="muted">pus de host pentru toată lumea</span>
+          )}
+        </div>
+        <div className="muted small">
+          {e.finalQty} × {lei(it.price)}
+          {overridden && e.wished !== e.finalQty && <> · doriți {e.wished}, hostul a pus {e.finalQty}</>}
+          {' · '}
+          {e.everyone ? 'se împarte la toți' : e.who.length > 1 ? 'se împarte între cei care l-au ales' : `plătește ${name(e.who[0]?.uid)}`}
+          {e.hasReal && <> · preț real</>}
+        </div>
+
+        {isHost && (
+          <div className="host-ctl">
+            <div className="qty sm">
+              <button onClick={() => setFinal(e.finalQty - 1)} aria-label="Cantitate finală mai mică">
+                −
+              </button>
+              <span>{e.finalQty}</span>
+              <button onClick={() => setFinal(e.finalQty + 1)} aria-label="Cantitate finală mai mare">
+                +
+              </button>
+            </div>
+            {overridden && (
+              <button className="small-btn" onClick={() => api.updateItem(room.id, it.id, { finalQty: null })} title="Revino la suma dorințelor">
+                ↺ {e.wished}
+              </button>
+            )}
+            {e.wished > 0 && (
+              <div className="seg sm">
+                <button className={!e.everyone ? 'on' : ''} onClick={() => api.updateItem(room.id, it.id, { split: 'choosers' })}>
+                  Cine a ales
+                </button>
+                <button className={e.everyone ? 'on' : ''} onClick={() => api.updateItem(room.id, it.id, { split: 'all' })}>
+                  La toți
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {isHost && room.locked && (
+          <div className="host-ctl">
+            <label className="check">
+              <input type="checkbox" checked={!!it.bought} onChange={(ev) => api.updateItem(room.id, it.id, { bought: ev.target.checked })} />
+              Cumpărat
+            </label>
+            {it.bought && (
+              <label className="inline">
+                Cost real total
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  placeholder={String(round2(e.estCost))}
+                  value={real}
+                  onChange={(ev) => setReal(ev.target.value)}
+                  onBlur={saveReal}
+                  onKeyDown={(ev) => ev.key === 'Enter' && ev.currentTarget.blur()}
+                />
+              </label>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="lrow-cost">
+        <strong>{lei(e.cost)}</strong>
+        {e.hasReal && round2(e.cost) !== round2(e.estCost) && <s className="muted small">{lei(e.estCost)}</s>}
+      </div>
+    </div>
+  )
+}
+
+function PicksFreshness({ picks }) {
+  const times = Object.values(picks)
+    .map((p) => p.updatedAt?.toMillis?.() ?? p.updatedAt)
+    .filter((t) => typeof t === 'number')
+  if (!times.length) return null
+  const last = Math.max(...times)
+  return <p className="muted small center-text">Ultima modificare: {new Date(last).toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+}

@@ -24,6 +24,7 @@ import {
   onSnapshot,
   writeBatch,
   arrayUnion,
+  arrayRemove,
   serverTimestamp,
 } from 'firebase/firestore'
 import { CATALOG } from '../catalog.js'
@@ -133,7 +134,12 @@ export const deleteItem = (roomId, itemId) => deleteDoc(doc(db, 'rooms', roomId,
 const pickRef = (roomId, uid) => doc(db, 'rooms', roomId, 'picks', uid)
 
 export const setQty = (roomId, user, itemId, qty) =>
-  setDoc(pickRef(roomId, user.uid), { name: user.name, qty: { [itemId]: qty } }, { merge: true })
+  setDoc(pickRef(roomId, user.uid), { name: user.name, qty: { [itemId]: qty }, updatedAt: serverTimestamp() }, { merge: true })
+
+export const updateMyPick = (roomId, user, patch) =>
+  setDoc(pickRef(roomId, user.uid), { ...patch, name: user.name, updatedAt: serverTimestamp() }, { merge: true })
+
+export const removeMember = (roomId, uid) => updateDoc(roomRef(roomId), { members: arrayRemove(uid) })
 
 export const markPaid = (roomId, user, amount) =>
   setDoc(pickRef(roomId, user.uid), { name: user.name, paidAmount: amount, paidAt: serverTimestamp() }, { merge: true })

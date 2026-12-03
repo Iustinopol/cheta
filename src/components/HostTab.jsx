@@ -102,7 +102,7 @@ export default function HostTab({ room, items, totals }) {
 
       <section className="card stack">
         <h3>Costuri comune</h3>
-        <p className="muted small">Chirie cabană, transport etc. Se împart egal între toți ({room.members.length} persoane).</p>
+        <p className="muted small">Chirie cabană, transport etc. Se împart la toți, după numărul de persoane ({totals.totalHeads}, cu însoțitori).</p>
         {(room.sharedCosts || []).map((c) => (
           <div key={c.id} className="row between">
             <span>{c.label}</span>
@@ -141,14 +141,25 @@ export default function HostTab({ room, items, totals }) {
           />
           <button className="secondary">Adaugă</button>
         </form>
-        {totals.shared > 0 && <p className="muted small">= {lei(totals.sharedEach)} de persoană</p>}
+        {totals.shared > 0 && <p className="muted small">= {lei(totals.shared / Math.max(1, totals.totalHeads))} de persoană</p>}
       </section>
 
       <section className="card stack">
-        <h3>Alegeri</h3>
-        <p className="muted small">
-          Când ați stabilit tot, închide alegerile ca să nu mai modifice nimeni lista înainte să mergi la cumpărături.
-        </p>
+        <h3>Pașii petrecerii</h3>
+        <ol className="steps small">
+          <li className={totals.members.length > 1 ? 'done' : ''}>Invită prietenii ({totals.members.length} în cameră)</li>
+          <li className={Object.keys(totals.perItem).length ? 'done' : ''}>Fiecare alege ce vrea</li>
+          <li>În „Listă” ajustezi cantitățile și cine plătește ce</li>
+          <li className={totals.agreedCount === totals.members.length && totals.members.length > 1 ? 'done' : ''}>
+            Toți apasă „Sunt de acord” ({totals.agreedCount}/{totals.members.length})
+          </li>
+          <li className={room.locked ? 'done' : ''}>Închizi alegerile → lista e finală</li>
+          <li>Cumperi, bifezi în „Listă” ce ai luat și pui prețul real de pe bon</li>
+          <li>Fiecare plătește, tu confirmi în „Plată”</li>
+        </ol>
+        {!room.locked && totals.agreedCount < totals.members.length && (
+          <p className="muted small">Nu sunt încă toți de acord, dar poți închide alegerile oricând.</p>
+        )}
         <button className={room.locked ? 'secondary' : 'primary'} onClick={() => api.updateRoom(room.id, { locked: !room.locked })}>
           {room.locked ? '🔓 Redeschide alegerile' : '🔒 Închide alegerile'}
         </button>

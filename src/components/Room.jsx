@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import api from '../backend/index.js'
-import { computeTotals, lei } from '../util.js'
+import { computeTotals, fmtDate, lei } from '../util.js'
 import ChooseTab from './ChooseTab.jsx'
-import TotalTab from './TotalTab.jsx'
+import ListTab from './ListTab.jsx'
+import PeopleTab from './PeopleTab.jsx'
 import PayTab from './PayTab.jsx'
 import HostTab from './HostTab.jsx'
 
@@ -80,7 +81,8 @@ export default function Room({ roomId, user }) {
 
   const tabs = [
     ['choose', 'Alege'],
-    ['total', 'Total'],
+    ['list', `Listă${me && !me.agreed && Object.keys(totals.perItem).length ? ' •' : ''}`],
+    ['people', 'Oameni'],
     ['pay', 'Plată'],
     ...(isHost ? [['host', `Host${pending ? ` (${pending})` : ''}`]] : []),
   ]
@@ -91,8 +93,7 @@ export default function Room({ roomId, user }) {
         <div>
           <h2>{room.name}</h2>
           <div className="muted small">
-            {room.date && new Date(room.date).toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' })}
-            {' · '}host {room.hostName} · cod <span className="code sm">{room.id}</span>
+            {room.date && <>{fmtDate(room.date)} · </>}host {room.hostName} · cod <span className="code sm">{room.id}</span>
           </div>
         </div>
         <div className="my-total">
@@ -104,14 +105,15 @@ export default function Room({ roomId, user }) {
 
       <nav className="tabs">
         {tabs.map(([id, label]) => (
-          <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+          <button key={id} className={tab === id ? 'on' : ''} onClick={() => { setTab(id); window.scrollTo({ top: 0 }) }}>
             {label}
           </button>
         ))}
       </nav>
 
       {tab === 'choose' && <ChooseTab room={room} items={items} picks={picks} totals={totals} user={user} isHost={isHost} />}
-      {tab === 'total' && <TotalTab room={room} totals={totals} user={user} />}
+      {tab === 'list' && <ListTab room={room} totals={totals} user={user} isHost={isHost} picks={picks} />}
+      {tab === 'people' && <PeopleTab room={room} totals={totals} user={user} isHost={isHost} />}
       {tab === 'pay' && <PayTab room={room} totals={totals} user={user} isHost={isHost} />}
       {tab === 'host' && isHost && <HostTab room={room} items={items} totals={totals} />}
     </div>

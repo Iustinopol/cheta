@@ -175,6 +175,21 @@ export async function setQty(roomId, user, itemId, qty) {
     const p = (roomOf(db, roomId).picks[user.uid] ||= { qty: {} })
     p.name = user.name
     p.qty[itemId] = qty
+    p.updatedAt = Date.now()
+  })
+}
+
+export async function updateMyPick(roomId, user, patch) {
+  mutate((db) => {
+    const p = (roomOf(db, roomId).picks[user.uid] ||= { qty: {} })
+    Object.assign(p, patch, { name: user.name, updatedAt: Date.now() })
+  })
+}
+
+export async function removeMember(roomId, uid) {
+  mutate((db) => {
+    const r = roomOf(db, roomId)
+    r.members = r.members.filter((u) => u !== uid)
   })
 }
 
