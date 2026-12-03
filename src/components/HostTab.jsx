@@ -6,14 +6,14 @@ import ConfirmButton from './ConfirmButton.jsx'
 
 export default function HostTab({ room, items, totals }) {
   const pending = items.filter((i) => i.status === 'pending')
-  const [form, setForm] = useState({ name: room.name, date: room.date || '', iban: room.iban || '', ibanName: room.ibanName || '', revolut: room.revolut || '' })
+  const [form, setForm] = useState({ name: room.name, date: room.date || '', time: room.time || '21:00', iban: room.iban || '', ibanName: room.ibanName || '', revolut: room.revolut || '' })
   const [saved, setSaved] = useState(false)
   const [cost, setCost] = useState({ label: '', amount: '' })
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    setForm({ name: room.name, date: room.date || '', iban: room.iban || '', ibanName: room.ibanName || '', revolut: room.revolut || '' })
-  }, [room.name, room.date, room.iban, room.ibanName, room.revolut])
+    setForm({ name: room.name, date: room.date || '', time: room.time || '21:00', iban: room.iban || '', ibanName: room.ibanName || '', revolut: room.revolut || '' })
+  }, [room.name, room.date, room.time, room.iban, room.ibanName, room.revolut])
 
   const link = `${location.origin}${location.pathname}#/r/${room.id}`
   const ibanClean = form.iban.replace(/\s+/g, '').toUpperCase()
@@ -78,10 +78,16 @@ export default function HostTab({ room, items, totals }) {
           Nume
           <input value={form.name} onChange={set('name')} />
         </label>
-        <label>
-          Data
-          <input type="date" value={form.date} onChange={set('date')} />
-        </label>
+        <div className="row">
+          <label>
+            Data
+            <input type="date" value={form.date} onChange={set('date')} />
+          </label>
+          <label>
+            Ora
+            <input type="time" value={form.time} onChange={set('time')} />
+          </label>
+        </div>
         <label>
           IBAN (aici trimit prietenii banii)
           <input value={form.iban} onChange={set('iban')} placeholder="RO49 AAAA 1B31 0075 9384 0000" className="mono" />

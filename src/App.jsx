@@ -3,6 +3,7 @@ import api from './backend/index.js'
 import Auth from './components/Auth.jsx'
 import Home from './components/Home.jsx'
 import Room from './components/Room.jsx'
+import { Av } from './components/ui.jsx'
 
 const parseHash = () => {
   const m = location.hash.match(/^#\/r\/([A-Za-z0-9]+)/)
@@ -25,12 +26,15 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a href="#/" className="logo">
+        <a href="#/" className="logo" aria-label="Cheta – acasă">
           🥂 Cheta
         </a>
         {user && (
           <div className="me">
-            <span className="muted small">{user.name}</span>
+            <Av uid={user.uid} name={user.name} size={30} />
+            <span className="small" style={{ fontWeight: 700 }}>
+              {user.name}
+            </span>
             <button className="link" onClick={() => api.signOut()}>
               Ieși
             </button>
@@ -39,7 +43,7 @@ export default function App() {
       </header>
       {api.mode === 'local' && (
         <div className="demo-banner">
-          Mod demo: datele stau doar pe acest dispozitiv. Ca să testezi ca alt prieten, apasă „Ieși” și intră cu alt nume.
+          🧪 Mod demo: datele stau doar pe acest dispozitiv. Ca să fii alt prieten, apasă „Ieși” și intră cu alt nume.
         </div>
       )}
       <main>

@@ -96,7 +96,7 @@ export const watchMyRooms = (uid, cb) =>
     cb,
   )
 
-export async function createRoom({ name, date }, user) {
+export async function createRoom({ name, date, time = '21:00' }, user) {
   let id = randomCode()
   mutate((db) => {
     while (db.rooms[id]) id = randomCode()
@@ -104,6 +104,7 @@ export async function createRoom({ name, date }, user) {
       id,
       name,
       date,
+      time,
       hostId: user.uid,
       hostName: user.name,
       members: [user.uid],

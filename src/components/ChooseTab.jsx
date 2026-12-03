@@ -1,156 +1,175 @@
 import { useState } from 'react'
+import { Search, Pencil, Plus } from 'lucide-react'
 import api from '../backend/index.js'
 import { CATEGORIES, catById } from '../catalog.js'
+import { artColors } from '../art.js'
 import { lei, packOf } from '../util.js'
 import ItemForm from './ItemForm.jsx'
+import ProductArt from './ProductArt.jsx'
+import { Avs } from './ui.jsx'
 
-const POPULAR = { id: '_popular', label: 'Ce a ales grupul', icon: '⭐' }
-
-export default function ChooseTab({ room, items, picks, totals, user, isHost }) {
+export default function ChooseTab({ room, items, picks, totals, user, isHost, onGo }) {
   const [search, setSearch] = useState('')
-  const [onlyMine, setOnlyMine] = useState(false)
-  const [open, setOpen] = useState({ _popular: true })
+  const [cat, setCat] = useState(null)
   const [proposing, setProposing] = useState(false)
   const [editing, setEditing] = useState(null)
 
   const myQty = picks[user.uid]?.qty || {}
   const locked = room.locked
   const q = search.trim().toLowerCase()
-  const name = (uid) => room.memberNames?.[uid] || '?'
+  const name = (uid) => (uid === user.uid ? 'Tu' : room.memberNames?.[uid] || '?')
 
+  const approved = items.filter((it) => it.status === 'approved')
   const myPending = items.filter((i) => i.status === 'pending' && i.proposedBy === user.uid)
-  const visible = items.filter((it) => {
-    if (it.status !== 'approved') return false
-    if (onlyMine && !myQty[it.id]) return false
-    if (q && !`${it.name} ${it.size} ${catById[it.cat]?.label}`.toLowerCase().includes(q)) return false
-    return true
-  })
-  const sortFn = (a, b) => a.price - b.price || a.name.localeCompare(b.name)
+  const groupPicked = (it) => totals.perItem[it.id]?.wished > 0 || totals.perItem[it.id]?.finalQty > 0
+  const popular = approved.filter(groupPicked)
+  const mineCount = approved.filter((it) => myQty[it.id] > 0).length
 
-  const popular = visible
-    .filter((it) => totals.perItem[it.id]?.wished > 0 || totals.perItem[it.id]?.finalQty > 0)
-    .sort((a, b) => (totals.perItem[b.id]?.who.length || 0) - (totals.perItem[a.id]?.who.length || 0) || sortFn(a, b))
-
-  const groups = [
-    ...(!q && !onlyMine && popular.length ? [{ ...POPULAR, items: popular }] : []),
-    ...CATEGORIES.map((c) => ({ ...c, items: visible.filter((i) => i.cat === c.id).sort(sortFn) })).filter((c) => c.items.length),
+  // categoria implicită: ce a ales grupul, altfel bere
+  const stale = (cat === '_popular' && !popular.length) || (cat === '_mine' && !mineCount)
+  const active = !cat || stale ? (popular.length ? '_popular' : 'bere') : cat
+  const chips = [
+    ...(popular.length ? [{ id: '_popular', label: '⭐ Ales de grup', n: popular.length }] : []),
+    ...(mineCount ? [{ id: '_mine', label: '✓ Ale mele', n: mineCount }] : []),
+    ...CATEGORIES.filter((c) => approved.some((i) => i.cat === c.id)).map((c) => ({ id: c.id, label: `${c.icon} ${c.label}` })),
   ]
+
+  const sortFn = (a, b) => a.price - b.price || a.name.localeCompare(b.name)
+  let list
+  if (q) list = approved.filter((it) => `${it.name} ${it.size} ${catById[it.cat]?.label}`.toLowerCase().includes(q)).sort(sortFn)
+  else if (active === '_popular')
+    list = [...popular].sort((a, b) => (totals.perItem[b.id]?.who.length || 0) - (totals.perItem[a.id]?.who.length || 0) || sortFn(a, b))
+  else if (active === '_mine') list = approved.filter((it) => myQty[it.id] > 0).sort(sortFn)
+  else list = approved.filter((it) => it.cat === active).sort(sortFn)
 
   const setQty = (it, n) => {
     if (locked) return
     api.setQty(room.id, user, it.id, Math.max(0, Math.min(99, n)))
   }
-  const isOpen = (id) => open[id] ?? (!!q || onlyMine)
-  const myCount = Object.values(myQty).reduce((s, n) => s + (Number(n) || 0), 0)
+
+  const me = totals.perPerson[user.uid]
+  const myUnits = Object.entries(myQty).reduce((s, [id, n]) => s + (approved.some((i) => i.id === id) ? Number(n) || 0 : 0), 0)
 
   return (
     <div className="stack">
-      {!locked && myCount === 0 && (
-        <div className="intro card">
-          <strong>Cum funcționează</strong>
-          <p className="muted small">
-            Alege ce ți-ar plăcea să fie la petrecere și câte bucăți. Vezi în timp real ce au ales ceilalți. Dacă mai mulți vor
-            același produs, costul se împarte între ei. Lista finală o stabilește hostul cu voi în tab-ul „Listă”.
-          </p>
-        </div>
-      )}
-      <div className="toolbar">
-        <input placeholder="Caută (ex. vodka, Ursus, chips)…" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <label className="check">
-          <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Doar ce am ales
-        </label>
+      <div className="searchbar">
+        <Search size={18} />
+        <input
+          type="search"
+          placeholder="Caută: vodka, Ursus, chips…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Caută produse"
+        />
       </div>
 
-      {myPending.length > 0 && (
-        <div className="notice">
-          Propunerile tale așteaptă aprobarea hostului: {myPending.map((i) => i.name).join(', ')}
+      {!q && (
+        <div className="chips" role="tablist" aria-label="Categorii">
+          {chips.map((c) => (
+            <button key={c.id} role="tab" aria-selected={active === c.id} className={active === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
+              {c.label}
+              {c.n ? <span className="n">{c.n}</span> : null}
+            </button>
+          ))}
         </div>
       )}
 
-      {groups.length === 0 && <p className="muted center">Nimic găsit.</p>}
+      {myPending.length > 0 && (
+        <div className="notice">⏳ Propunerile tale așteaptă aprobarea hostului: {myPending.map((i) => i.name).join(', ')}</div>
+      )}
 
-      {groups.map((c) => {
-        const chosen = c.items.reduce((s, it) => s + (myQty[it.id] || 0), 0)
-        const groupQty = c.items.reduce((s, it) => s + (totals.perItem[it.id]?.wished || 0), 0)
-        return (
-          <section key={c.id} className={`cat ${c.id === '_popular' ? 'popular' : ''}`}>
-            <button className="cat-head" onClick={() => setOpen({ ...open, [c.id]: !isOpen(c.id) })} aria-expanded={isOpen(c.id)}>
-              <span>
-                {c.icon} {c.label}
-              </span>
-              <span className="muted small">
-                {chosen > 0 && c.id !== '_popular' && <span className="pill">tu: {chosen}</span>}
-                {groupQty > 0 && c.id !== '_popular' && <span className="pill dim">grup: {groupQty}</span>}
-                {isOpen(c.id) ? '▴' : '▾'}
-              </span>
-            </button>
-            {isOpen(c.id) && (
-              <ul className="items">
-                {c.items.map((it) => {
-                  const mine = myQty[it.id] || 0
-                  const g = totals.perItem[it.id]
-                  const pk = packOf(it)
-                  return (
-                    <li key={it.id} className={mine ? 'item chosen' : 'item'}>
-                      <div className="item-info">
-                        <div>
-                          <strong>{it.name}</strong>
-                          {c.id === '_popular' && <span className="muted small"> · {catById[it.cat]?.label}</span>}
-                          {g?.excluded && <span className="pill warn">scos de host</span>}
-                          {g?.everyone && !g.excluded && <span className="pill dim">la toți</span>}
-                        </div>
-                        <div className="muted small">
-                          {it.size} · ~{lei(it.price)}
-                          {pk && (
-                            <span className="packinfo">
-                              {' · '}bax {pk.n} = {lei(pk.price)}
-                            </span>
-                          )}
-                        </div>
-                        {pk && !locked && (
-                          <button className="small-btn bax-btn" onClick={() => setQty(it, mine + pk.n)} aria-label={`Adaugă un bax de ${it.name}`}>
-                            + bax ({pk.n})
-                          </button>
-                        )}
-                        {g?.who.length > 0 && (
-                          <div className="who small">
-                            {g.who.map((w) => `${w.uid === user.uid ? 'tu' : name(w.uid)}${w.qty > 1 ? ` ×${w.qty}` : ''}`).join(', ')}
-                          </div>
-                        )}
-                      </div>
-                      {isHost && !locked && (
-                        <button className="icon" title="Editează produsul" aria-label={`Editează ${it.name}`} onClick={() => setEditing(it)}>
-                          ✎
-                        </button>
-                      )}
-                      <div className="qty">
-                        <button disabled={locked || !mine} onClick={() => setQty(it, mine - 1)} aria-label={`Mai puțin ${it.name}`}>
-                          −
-                        </button>
-                        <span>{mine}</span>
-                        <button disabled={locked} onClick={() => setQty(it, mine + 1)} aria-label={`Mai mult ${it.name}`}>
-                          +
-                        </button>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-        )
-      })}
+      {list.length === 0 && <p className="muted center">Nimic aici. Încearcă altă categorie sau altă căutare.</p>}
+
+      <div className="grid">
+        {list.map((it) => {
+          const mine = myQty[it.id] || 0
+          const g = totals.perItem[it.id]
+          const pk = packOf(it)
+          const who = (g?.who || []).map((w) => ({ uid: w.uid, name: name(w.uid), qty: w.qty }))
+          return (
+            <article key={it.id} className={`pcard ${mine ? 'chosen' : ''}`} style={{ '--tint': `${artColors(it).c || '#ffffff'}40` }}>
+              {g?.excluded && <span className="badge pill warn">scos de host</span>}
+              {g?.everyone && !g.excluded && <span className="badge pill">la toți</span>}
+              {isHost && !locked && (
+                <button className="icon edit" onClick={() => setEditing(it)} aria-label={`Editează ${it.name}`}>
+                  <Pencil size={15} />
+                </button>
+              )}
+              <div className="stage">
+                <ProductArt item={it} size={84} />
+              </div>
+              <div className="name">{it.name}</div>
+              <div className="meta">
+                {it.size} · <span className="price">{lei(it.price)}</span>
+              </div>
+              {pk && (
+                <div className="bax">
+                  📦 bax {pk.n} = {lei(pk.price)}
+                </div>
+              )}
+              <div className="who small muted">
+                {who.length > 0 ? (
+                  <>
+                    <Avs people={who} size={24} />
+                    <span style={{ marginLeft: 6 }}>{g.wished} buc</span>
+                  </>
+                ) : (
+                  <span className="tiny">Nimeni încă</span>
+                )}
+              </div>
+              <div className="foot">
+                {mine === 0 ? (
+                  <button className="add-btn" disabled={locked} onClick={() => setQty(it, 1)} aria-label={`Mai mult ${it.name}`}>
+                    <Plus size={18} /> Vreau
+                  </button>
+                ) : (
+                  <div className="qty">
+                    <button disabled={locked} onClick={() => setQty(it, mine - 1)} aria-label={`Mai puțin ${it.name}`}>
+                      −
+                    </button>
+                    <span>{mine}</span>
+                    <button disabled={locked} onClick={() => setQty(it, mine + 1)} aria-label={`Mai mult ${it.name}`}>
+                      +
+                    </button>
+                  </div>
+                )}
+                {pk && !locked && (
+                  <button className="bax-btn" onClick={() => setQty(it, mine + pk.n)} aria-label={`Adaugă un bax de ${it.name}`}>
+                    + un bax ({pk.n})
+                  </button>
+                )}
+              </div>
+            </article>
+          )
+        })}
+      </div>
 
       {!locked && (
-        <button className="secondary" onClick={() => setProposing(true)}>
-          + {isHost ? 'Adaugă un produs' : 'Propune un produs care lipsește'}
+        <button className="secondary" style={{ marginTop: 6 }} onClick={() => setProposing(true)}>
+          <Plus size={18} /> {isHost ? 'Adaugă un produs nou' : 'Lipsește ceva? Propune un produs'}
         </button>
+      )}
+
+      {myUnits > 0 && <div style={{ height: 72 }} aria-hidden="true" />}
+      {myUnits > 0 && (
+        <div className="cartbar" role="status">
+          <span style={{ fontSize: '1.5rem' }}>🛒</span>
+          <span className="grow small">
+            Ai ales <strong>{myUnits} buc</strong>
+            <br />
+            <span className="muted">partea ta: {lei(me.total)}</span>
+          </span>
+          <button className="primary" onClick={() => onGo('list')}>
+            Vezi lista
+          </button>
+        </div>
       )}
 
       {proposing && (
         <ItemForm
           title={isHost ? 'Adaugă produs' : 'Propune produs'}
           note={isHost ? null : 'Hostul trebuie să aprobe produsul înainte să apară pentru toți.'}
+          initial={{ cat: active.startsWith('_') ? 'bere' : active }}
           onCancel={() => setProposing(false)}
           onSave={async (data) => {
             await api.addItem(room.id, {
@@ -160,6 +179,7 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost }) 
               proposedByName: user.name,
             })
             setProposing(false)
+            if (isHost) setCat(data.cat)
           }}
         />
       )}

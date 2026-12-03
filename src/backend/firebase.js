@@ -69,12 +69,13 @@ export const watchMyRooms = (uid, cb) =>
     cb(s.docs.map(withId).sort((a, b) => createdMs(b) - createdMs(a))),
   )
 
-export async function createRoom({ name, date }, user) {
+export async function createRoom({ name, date, time = '21:00' }, user) {
   let id = randomCode()
   while ((await getDoc(roomRef(id))).exists()) id = randomCode()
   await setDoc(roomRef(id), {
     name,
     date,
+    time,
     hostId: user.uid,
     hostName: user.name,
     members: [user.uid],

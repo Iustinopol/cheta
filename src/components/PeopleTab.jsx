@@ -3,6 +3,7 @@ import api from '../backend/index.js'
 import { catById } from '../catalog.js'
 import { lei, STATUS_LABEL } from '../util.js'
 import ConfirmButton from './ConfirmButton.jsx'
+import { Av } from './ui.jsx'
 
 /** Cine ce a ales și cât dă fiecare, defalcat. */
 export default function PeopleTab({ room, totals, user, isHost }) {
@@ -24,7 +25,7 @@ export default function PeopleTab({ room, totals, user, isHost }) {
         return (
           <section key={uid} className={`card person ${uid === user.uid ? 'mine' : ''}`}>
             <button className="person-head" onClick={() => setOpen({ ...open, [uid]: !isOpen })} aria-expanded={isOpen}>
-              <span className="avatar">{(room.memberNames?.[uid] || '?').slice(0, 1).toUpperCase()}</span>
+              <Av uid={uid} name={room.memberNames?.[uid]} size={42} />
               <span className="person-name">
                 <strong>
                   {room.memberNames?.[uid] || '?'}
@@ -42,7 +43,7 @@ export default function PeopleTab({ room, totals, user, isHost }) {
               </span>
               <span className="person-total">
                 <strong>{lei(p.total)}</strong>
-                {!host && <span className={`status s-${p.status}`}>{STATUS_LABEL[p.status]}</span>}
+                {!host && room.locked && <span className={`status s-${p.status}`}>{STATUS_LABEL[p.status]}</span>}
               </span>
             </button>
             {p.note && <p className="note">„{p.note}”</p>}
@@ -56,7 +57,7 @@ export default function PeopleTab({ room, totals, user, isHost }) {
                         <td>
                           {catById[l.item.cat]?.icon} {l.item.name}{' '}
                           <span className="muted small">
-                            {l.everyone ? '(împărțit la toți)' : `×${l.qty}${totals.perItem[l.item.id]?.who.length > 1 ? ' (cotă)' : ''}`}
+                            {l.everyone ? '(împărțit la toți)' : `×${l.qty}`}
                           </span>
                         </td>
                         <td className="num">{lei(l.amount)}</td>
