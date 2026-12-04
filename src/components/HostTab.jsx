@@ -39,7 +39,7 @@ export default function HostTab({ room, items, totals }) {
             onClick={async () => {
               if (navigator.share) {
                 try {
-                  await navigator.share({ title: room.name, text: `Intră în camera „${room.name}” pe Chetă:`, url: link })
+                  await navigator.share({ title: room.name, text: `Intră în camera „${room.name}” pe Facem chetă:`, url: link })
                   return
                 } catch {
                   /* utilizatorul a anulat */

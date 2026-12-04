@@ -26,8 +26,11 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a href="#/" className="logo" aria-label="Chetă – acasă">
-          🥂 Chetă
+        <a href="#/" className="logo" aria-label="Facem chetă – acasă">
+          <img src="./logo.svg" alt="" width="34" height="34" />
+          <span>
+            Facem <b>chetă</b>
+          </span>
         </a>
         {user && !user.needsName && (
           <div className="me">

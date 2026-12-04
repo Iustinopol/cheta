@@ -28,7 +28,7 @@ function BankCard({ room }) {
     <div className="bankcard" aria-label="Datele de plată">
       <div className="row between">
         <span className="chip-ic" />
-        <span style={{ fontFamily: 'var(--display)', fontStyle: 'italic', fontWeight: 700, fontSize: '1.2rem' }}>Chetă</span>
+        <span style={{ fontFamily: 'var(--display)', fontStyle: 'italic', fontWeight: 700, fontSize: '1.2rem' }}>Facem chetă</span>
       </div>
       <div>
         <div className="lbl">IBAN</div>

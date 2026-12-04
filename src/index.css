@@ -99,7 +99,19 @@ a {
   color: var(--gold);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+.logo img {
+  border-radius: 9px;
+  box-shadow: 0 4px 14px -6px #000c;
+}
+.logo span {
+  color: var(--text);
+  font-size: 1.35rem;
+}
+.logo b {
+  color: var(--gold);
+  font-weight: 700;
 }
 .me {
   display: flex;

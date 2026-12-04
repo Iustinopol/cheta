@@ -1,6 +1,6 @@
 {
-  "name": "Chetă",
-  "short_name": "Chetă",
+  "name": "Facem chetă",
+  "short_name": "Facem chetă",
   "description": "Petrecerea se organizează singură: alegeți împreună ce beți și ce mâncați, vedeți cât dă fiecare.",
   "start_url": "./",
   "scope": "./",
