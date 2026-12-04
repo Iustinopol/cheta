@@ -224,7 +224,7 @@ function ListRow({ e, room, isHost, name }) {
   return (
     <div className={`lrow ${it.bought ? 'bought' : ''}`}>
       <div className="thumb">
-        <ProductArt item={it} size={44} />
+        <ProductArt item={it} size={60} />
       </div>
       <div className="lrow-main">
         <div className="lrow-title">

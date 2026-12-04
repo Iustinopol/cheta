@@ -6,7 +6,7 @@ import { artColors } from '../art.js'
 import { lei, packOf } from '../util.js'
 import ItemForm from './ItemForm.jsx'
 import ProductArt from './ProductArt.jsx'
-import { Avs } from './ui.jsx'
+import { Avs, flyToList } from './ui.jsx'
 
 export default function ChooseTab({ room, items, picks, totals, user, isHost, onGo }) {
   const [search, setSearch] = useState('')
@@ -81,13 +81,13 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
       {list.length === 0 && <p className="muted center">Nimic aici. Încearcă altă categorie sau altă căutare.</p>}
 
       <div className="grid">
-        {list.map((it) => {
+        {list.map((it, idx) => {
           const mine = myQty[it.id] || 0
           const g = totals.perItem[it.id]
           const pk = packOf(it)
           const who = (g?.who || []).map((w) => ({ uid: w.uid, name: name(w.uid), qty: w.qty }))
           return (
-            <article key={it.id} className={`pcard ${mine ? 'chosen' : ''}`} style={{ '--tint': `${artColors(it).c || '#ffffff'}40` }}>
+            <article key={it.id} className={`pcard ${mine ? 'chosen' : ''}`} style={{ '--tint': `${artColors(it).c || '#ffffff'}55`, '--i': Math.min(idx, 12) }}>
               {g?.excluded && <span className="badge pill warn">scos de host</span>}
               {g?.everyone && !g.excluded && <span className="badge pill">la toți</span>}
               {isHost && !locked && (
@@ -96,7 +96,8 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
                 </button>
               )}
               <div className="stage">
-                <ProductArt item={it} size={84} />
+                <ProductArt item={it} size={136} />
+                {mine > 0 && <span key={mine} className="qbubble">×{mine}</span>}
               </div>
               <div className="name">{it.name}</div>
               <div className="meta">
@@ -119,7 +120,15 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
               </div>
               <div className="foot">
                 {mine === 0 ? (
-                  <button className="add-btn" disabled={locked} onClick={() => setQty(it, 1)} aria-label={`Mai mult ${it.name}`}>
+                  <button
+                    className="add-btn"
+                    disabled={locked}
+                    onClick={(e) => {
+                      flyToList(e.currentTarget.closest('.pcard')?.querySelector('.stage .art'))
+                      setQty(it, 1)
+                    }}
+                    aria-label={`Mai mult ${it.name}`}
+                  >
                     <Plus size={18} /> Vreau
                   </button>
                 ) : (
@@ -128,7 +137,14 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
                       −
                     </button>
                     <span>{mine}</span>
-                    <button disabled={locked} onClick={() => setQty(it, mine + 1)} aria-label={`Mai mult ${it.name}`}>
+                    <button
+                      disabled={locked}
+                      onClick={(e) => {
+                        flyToList(e.currentTarget.closest('.pcard')?.querySelector('.stage .art'))
+                        setQty(it, mine + 1)
+                      }}
+                      aria-label={`Mai mult ${it.name}`}
+                    >
                       +
                     </button>
                   </div>

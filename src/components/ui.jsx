@@ -72,3 +72,65 @@ export function Countdown({ date, time }) {
   const txt = countdownText(date, time, now)
   return txt ? <span className="countdown">{txt}</span> : null
 }
+
+/** Sticla „zboară” din card în tab-ul Listă, ca la un coș de cumpărături. */
+export function flyToList(fromEl) {
+  try {
+    navigator.vibrate?.(12)
+    if (!fromEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const target = document.querySelector('.bottom-nav button[data-tab="list"]')
+    if (!target) return
+    const a = fromEl.getBoundingClientRect()
+    const b = target.getBoundingClientRect()
+    const ghost = fromEl.cloneNode(true)
+    Object.assign(ghost.style, {
+      position: 'fixed',
+      left: `${a.left}px`,
+      top: `${a.top}px`,
+      width: `${a.width}px`,
+      height: `${a.height}px`,
+      zIndex: 90,
+      pointerEvents: 'none',
+      transition: 'transform .65s cubic-bezier(.5,-0.3,.7,.6), opacity .65s ease-in',
+    })
+    document.body.appendChild(ghost)
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2)
+    requestAnimationFrame(() => {
+      ghost.style.transform = `translate(${dx}px, ${dy}px) scale(.18) rotate(-25deg)`
+      ghost.style.opacity = '0.4'
+    })
+    setTimeout(() => {
+      ghost.remove()
+      target.classList.remove('bump')
+      void target.offsetWidth
+      target.classList.add('bump')
+    }, 650)
+  } catch {
+    /* doar decor */
+  }
+}
+
+/** Sunet scurt de pahare ciocnite, generat (fără fișiere). */
+export function clink() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext
+    if (!C) return
+    const ctx = new C()
+    ;[1, 1.5, 2.3].forEach((m, i) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.value = 1760 * m
+      g.gain.setValueAtTime(0.0001, ctx.currentTime)
+      g.gain.exponentialRampToValueAtTime(0.18 / (i + 1), ctx.currentTime + 0.01)
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9)
+      o.connect(g).connect(ctx.destination)
+      o.start()
+      o.stop(ctx.currentTime + 1)
+    })
+    setTimeout(() => ctx.close(), 1200)
+  } catch {
+    /* fără sunet */
+  }
+}

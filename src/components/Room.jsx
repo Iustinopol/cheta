@@ -8,7 +8,7 @@ import PeopleTab from './PeopleTab.jsx'
 import PayTab from './PayTab.jsx'
 import HostTab from './HostTab.jsx'
 import Onboarding from './Onboarding.jsx'
-import { Av, celebrate, Countdown } from './ui.jsx'
+import { Av, celebrate, clink, Countdown } from './ui.jsx'
 
 /** Ce ar trebui să facă utilizatorul acum — o singură acțiune, clară. */
 function nextAction({ room, totals, user, isHost, items }) {
@@ -196,9 +196,21 @@ export default function Room({ roomId, user }) {
           </div>
           <Countdown date={room.date} time={room.time} />
         </div>
-        <div className="my-total">
-          <div className="muted tiny">Partea ta</div>
-          <strong>{lei(me.total)}</strong>
+        <div className="head-side">
+          <div className="my-total">
+            <div className="muted tiny">Partea ta</div>
+            <strong key={me.total} className="tick">{lei(me.total)}</strong>
+          </div>
+          <button
+            className="cheers"
+            onClick={() => {
+              clink()
+              celebrate()
+            }}
+            aria-label="Noroc!"
+          >
+            🥂 Noroc!
+          </button>
         </div>
       </div>
 
@@ -234,7 +246,7 @@ export default function Room({ roomId, user }) {
 
       <nav className="bottom-nav" aria-label="Secțiuni">
         {tabs.map(([id, label, Icon, badge]) => (
-          <button key={id} className={tab === id ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
+          <button key={id} data-tab={id} className={tab === id ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={2.2} />
             {label}
             {badge ? <span className="dot">{badge}</span> : null}

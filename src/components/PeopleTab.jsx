@@ -4,6 +4,7 @@ import { catById } from '../catalog.js'
 import { lei, STATUS_LABEL } from '../util.js'
 import ConfirmButton from './ConfirmButton.jsx'
 import { Av } from './ui.jsx'
+import Wheel from './Wheel.jsx'
 
 /** Cine ce a ales și cât dă fiecare, defalcat. */
 export default function PeopleTab({ room, totals, user, isHost }) {
@@ -13,6 +14,7 @@ export default function PeopleTab({ room, totals, user, isHost }) {
   return (
     <div className="stack">
       <MySettings room={room} totals={totals} user={user} />
+      <Wheel room={room} totals={totals} />
       <p className="muted small">
         Apasă pe un nume ca să vezi exact ce a ales și din ce se compune suma lui. Produsele „la toți” și costurile comune se
         împart după numărul de persoane.
