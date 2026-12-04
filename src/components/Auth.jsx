@@ -40,6 +40,58 @@ function How() {
   )
 }
 
+// După primul login cu Google: își alege numele pe care îl văd prietenii
+export function ChooseName({ suggested = '' }) {
+  const [name, setName] = useState(suggested)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ok = name.trim().length > 0
+
+  return (
+    <div className="narrow">
+      <form
+        className="card stack"
+        style={{ marginTop: 24 }}
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!ok) return
+          setErr('')
+          setBusy(true)
+          try {
+            await api.setMyName(name)
+          } catch (e2) {
+            setErr(msg(e2))
+            setBusy(false)
+          }
+        }}
+      >
+        <h2 style={{ margin: 0 }}>Cum să-ți spunem? 👋</h2>
+        <p className="muted small" style={{ margin: 0 }}>
+          Ăsta e numele pe care îl văd prietenii în camere. Poate fi și o poreclă.
+        </p>
+        <label>
+          Numele tău
+          <input
+            autoFocus
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="ex. Andrei"
+            autoComplete="nickname"
+          />
+        </label>
+        {err && <div className="error">{err}</div>}
+        <button className="primary big" disabled={!ok || busy}>
+          Continuă 🎉
+        </button>
+        <button type="button" className="link" onClick={() => api.signOut()}>
+          Nu ești tu? Ieși
+        </button>
+      </form>
+    </div>
+  )
+}
+
 export default function Auth() {
   const [name, setName] = useState('')
   const [err, setErr] = useState('')

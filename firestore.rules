@@ -7,6 +7,16 @@ service cloud.firestore {
     function isHost(r) { return signedIn() && roomData(r).hostId == request.auth.uid; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
+    // Numele ales de fiecare la prima intrare: doar el îl citește și îl scrie
+    match /profiles/{u} {
+      allow read: if signedIn() && request.auth.uid == u;
+      allow write: if signedIn() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40;
+    }
+
     match /rooms/{r} {
       // Oricine logat poate vedea o cameră dacă știe codul (ca să poată intra)
       allow get: if signedIn();

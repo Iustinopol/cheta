@@ -46,7 +46,31 @@ const db = getFirestore(app)
 const toUser = (u) => (u ? { uid: u.uid, name: u.displayName || u.email?.split('@')[0] || 'Anonim', email: u.email } : null)
 
 // ---------- Auth ----------
-export const onAuthChange = (cb) => onAuthStateChanged(auth, (u) => cb(toUser(u)))
+// La prima intrare, utilizatorul își alege numele afișat; îl ținem în profiles/{uid}.
+let authCb = null
+export const onAuthChange = (cb) => {
+  authCb = cb
+  return onAuthStateChanged(auth, async (u) => {
+    if (!u) return cb(null)
+    let profile = null
+    try {
+      const s = await getDoc(doc(db, 'profiles', u.uid))
+      profile = s.exists() ? s.data() : null
+    } catch {
+      profile = null
+    }
+    const base = toUser(u)
+    cb(profile?.name ? { ...base, name: profile.name } : { ...base, needsName: true, suggestedName: u.displayName || '' })
+  })
+}
+
+export async function setMyName(name) {
+  const u = auth.currentUser
+  const clean = name.trim().slice(0, 40)
+  await setDoc(doc(db, 'profiles', u.uid), { name: clean })
+  await updateProfile(u, { displayName: clean })
+  authCb?.({ ...toUser(u), name: clean })
+}
 
 export async function signUp(name, email, password) {
   const cred = await createUserWithEmailAndPassword(auth, email, password)

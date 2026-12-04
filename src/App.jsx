@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from './backend/index.js'
-import Auth from './components/Auth.jsx'
+import Auth, { ChooseName } from './components/Auth.jsx'
 import Home from './components/Home.jsx'
 import Room from './components/Room.jsx'
 import { Av } from './components/ui.jsx'
@@ -29,7 +29,7 @@ export default function App() {
         <a href="#/" className="logo" aria-label="Chetă – acasă">
           🥂 Chetă
         </a>
-        {user && (
+        {user && !user.needsName && (
           <div className="me">
             <Av uid={user.uid} name={user.name} size={30} />
             <span className="small" style={{ fontWeight: 700 }}>
@@ -49,6 +49,8 @@ export default function App() {
       <main>
         {!user ? (
           <Auth />
+        ) : user.needsName ? (
+          <ChooseName suggested={user.suggestedName} />
         ) : route.page === 'room' ? (
           <Room key={route.roomId} roomId={route.roomId} user={user} />
         ) : (
