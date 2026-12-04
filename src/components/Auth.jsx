@@ -9,6 +9,10 @@ const ERRORS = {
   'auth/invalid-email': 'Email-ul nu pare corect.',
   'auth/popup-closed-by-user': 'Ai închis fereastra Google.',
   'auth/too-many-requests': 'Prea multe încercări. Mai încearcă peste un minut.',
+  'auth/missing-password': 'Scrie parola.',
+  'auth/user-not-found': 'Nu există cont cu acest email. Fă-ți unul la „Cont nou”.',
+  'auth/wrong-password': 'Email sau parolă greșită.',
+  'auth/operation-not-allowed': 'Login-ul cu email nu e activ încă. Încearcă cu Google.',
 }
 const msg = (e) => ERRORS[e?.code] || e?.message || 'A apărut o eroare.'
 
@@ -93,12 +97,17 @@ export function ChooseName({ suggested = '' }) {
 }
 
 export default function Auth() {
+  const [tab, setTab] = useState('signup')
   const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
+  const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
 
   const run = async (fn) => {
     setErr('')
+    setInfo('')
     setBusy(true)
     try {
       await fn()
@@ -147,10 +156,68 @@ export default function Auth() {
           </svg>
           Continuă cu Google
         </button>
-        <p className="muted tiny" style={{ textAlign: 'center', margin: 0 }}>
-          Intri cu contul Google. Prietenii îți văd numele din cont.
-        </p>
-        {err && <div className="error">{err}</div>}
+        <div className="or">sau cu email</div>
+        <div className="seg">
+          <button type="button" className={tab === 'signup' ? 'on' : ''} onClick={() => setTab('signup')}>
+            Cont nou
+          </button>
+          <button type="button" className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>
+            Am deja cont
+          </button>
+        </div>
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run(async () => {
+              if (tab === 'signup') {
+                if (!name.trim()) throw new Error('Scrie-ți numele, ca prietenii să știe cine ești.')
+                await api.signUp(name, email, password)
+              } else await api.signIn(email, password)
+            })
+          }}
+        >
+          {tab === 'signup' && (
+            <label>
+              Numele tău
+              <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="ex. Andrei" autoComplete="nickname" />
+            </label>
+          )}
+          <label>
+            Email
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          </label>
+          <label>
+            Parolă {tab === 'signup' && <span className="muted tiny">(minim 6 caractere)</span>}
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={tab === 'signup' ? 'new-password' : 'current-password'}
+            />
+          </label>
+          {err && <div className="error">{err}</div>}
+          <button className="primary big" disabled={busy}>
+            {tab === 'signup' ? 'Creează cont' : 'Intră'}
+          </button>
+          {tab === 'login' && (
+            <button
+              type="button"
+              className="link"
+              onClick={() =>
+                run(async () => {
+                  if (!email.trim()) throw new Error('Scrie mai întâi email-ul contului.')
+                  await api.resetPassword(email)
+                  setErr('')
+                  setInfo('Ți-am trimis pe email un link pentru parolă nouă.')
+                })
+              }
+            >
+              Ai uitat parola?
+            </button>
+          )}
+          {info && <div className="muted small">{info}</div>}
+        </form>
       </div>
     </div>
   )

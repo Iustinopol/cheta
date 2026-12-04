@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   updateProfile,
   signOut as fbSignOut,
@@ -48,10 +49,12 @@ const toUser = (u) => (u ? { uid: u.uid, name: u.displayName || u.email?.split('
 // ---------- Auth ----------
 // La prima intrare, utilizatorul își alege numele afișat; îl ținem în profiles/{uid}.
 let authCb = null
+let signingUp = false // cât timp se creează un cont cu email, numele vine din signUp, nu de aici
 export const onAuthChange = (cb) => {
   authCb = cb
   return onAuthStateChanged(auth, async (u) => {
     if (!u) return cb(null)
+    if (signingUp) return
     let profile = null
     try {
       const s = await getDoc(doc(db, 'profiles', u.uid))
@@ -72,13 +75,30 @@ export async function setMyName(name) {
   authCb?.({ ...toUser(u), name: clean })
 }
 
+// Cont nou cu email: numele dat la înscriere devine direct numele afișat (fără ecranul „Cum să-ți spunem?”)
 export async function signUp(name, email, password) {
-  const cred = await createUserWithEmailAndPassword(auth, email, password)
-  await updateProfile(cred.user, { displayName: name.trim() })
-  await cred.user.reload()
-  // forțează reîmprospătarea numelui în UI
-  return toUser(auth.currentUser)
+  const clean = name.trim().slice(0, 40)
+  signingUp = true
+  let cred
+  try {
+    cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
+  } catch (e) {
+    signingUp = false
+    throw e
+  }
+  try {
+    await setDoc(doc(db, 'profiles', cred.user.uid), { name: clean })
+    await updateProfile(cred.user, { displayName: clean })
+    authCb?.({ ...toUser(cred.user), name: clean })
+  } catch {
+    // contul există, dar numele n-a putut fi salvat: îl cerem pe ecranul de nume
+    authCb?.({ ...toUser(cred.user), needsName: true, suggestedName: clean })
+  } finally {
+    signingUp = false
+  }
 }
+
+export const resetPassword = (email) => sendPasswordResetEmail(auth, email.trim())
 
 export const signIn = (email, password) => signInWithEmailAndPassword(auth, email, password)
 export const signInGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())

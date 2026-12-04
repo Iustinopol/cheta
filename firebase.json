@@ -14,7 +14,7 @@
   },
   "auth": {
     "providers": {
-      "emailPassword": false,
+      "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Chetă",
         "supportEmail": "chivuiustin0@gmail.com"
