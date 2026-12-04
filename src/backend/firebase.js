@@ -32,11 +32,13 @@ import { randomCode } from '../util.js'
 
 export const mode = 'firebase'
 
+// Configurația web Firebase e publică (ajunge oricum în pagină); securitatea vine din firestore.rules.
+// Variabilele din .env / GitHub au prioritate, dacă există.
 const app = initializeApp({
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyC7Vsdti6f-6kgwnIoBMzYXiJNwCFM90rw',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'cheta-app-ro.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'cheta-app-ro',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:602496769956:web:bbb22e2c921ecebe13ab31',
 })
 const auth = getAuth(app)
 const db = getFirestore(app)
