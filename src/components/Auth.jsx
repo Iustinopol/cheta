@@ -41,10 +41,7 @@ function How() {
 }
 
 export default function Auth() {
-  const [tab, setTab] = useState('signup')
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -98,52 +95,10 @@ export default function Auth() {
           </svg>
           Continuă cu Google
         </button>
-        <div className="or">sau cu email</div>
-        <div className="seg">
-          <button className={tab === 'signup' ? 'on' : ''} onClick={() => setTab('signup')}>
-            Cont nou
-          </button>
-          <button className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>
-            Am deja cont
-          </button>
-        </div>
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault()
-            run(async () => {
-              if (tab === 'signup') {
-                if (!name.trim()) throw new Error('Scrie-ți numele, ca prietenii să știe cine ești.')
-                await api.signUp(name, email, password)
-                location.reload()
-              } else await api.signIn(email, password)
-            })
-          }}
-        >
-          {tab === 'signup' && (
-            <label>
-              Numele tău
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. Andrei" autoComplete="given-name" />
-            </label>
-          )}
-          <label>
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          </label>
-          <label>
-            Parolă {tab === 'signup' && <span className="muted tiny">(minim 6 caractere)</span>}
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={tab === 'signup' ? 'new-password' : 'current-password'}
-            />
-          </label>
-          {err && <div className="error">{err}</div>}
-          <button className="primary big" disabled={busy}>
-            {tab === 'signup' ? 'Creează cont' : 'Intră'}
-          </button>
-        </form>
+        <p className="muted tiny" style={{ textAlign: 'center', margin: 0 }}>
+          Intri cu contul Google. Prietenii îți văd numele din cont.
+        </p>
+        {err && <div className="error">{err}</div>}
       </div>
     </div>
   )
