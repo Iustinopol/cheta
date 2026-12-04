@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ClipboardList, ShoppingBasket, Users, Wallet, Settings, ChevronRight } from 'lucide-react'
+import { ClipboardList, ShoppingBasket, Users, Wallet, Settings, ChevronRight, Search } from 'lucide-react'
 import api from '../backend/index.js'
 import { computeTotals, fmtDate, lei } from '../util.js'
 import ChooseTab from './ChooseTab.jsx'
@@ -201,6 +201,21 @@ export default function Room({ roomId, user }) {
             <div className="muted tiny">Partea ta</div>
             <strong key={me.total} className="tick">{lei(me.total)}</strong>
           </div>
+          <div className="head-btns">
+          <button
+            className="find-btn"
+            onClick={() => {
+              setTab('choose')
+              setTimeout(() => {
+                const el = document.querySelector('.searchbar input')
+                el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                el?.focus({ preventScroll: true })
+              }, 60)
+            }}
+            aria-label="Caută băuturi"
+          >
+            <Search size={16} strokeWidth={2.6} /> Caută
+          </button>
           <button
             className="cheers"
             onClick={() => {
@@ -211,6 +226,7 @@ export default function Room({ roomId, user }) {
           >
             🥂 Noroc!
           </button>
+          </div>
         </div>
       </div>
 

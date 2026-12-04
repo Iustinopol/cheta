@@ -60,7 +60,7 @@ export default function Wheel({ room, totals }) {
             const mid = ((i + 0.5) * seg - 90) * (Math.PI / 180)
             return (
               <g key={p.uid}>
-                <path d={arc(i)} fill={avatarColor(p.uid)} stroke="#fffdf2" strokeWidth="2" />
+                <path d={arc(i)} fill={avatarColor(p.uid)} stroke="#17111c" strokeWidth="2" />
                 <text
                   x={62 * Math.cos(mid)}
                   y={62 * Math.sin(mid)}
@@ -77,7 +77,7 @@ export default function Wheel({ room, totals }) {
               </g>
             )
           })}
-          <circle r="16" fill="#fffdf2" stroke="#3a2830" strokeOpacity=".2" />
+          <circle r="16" fill="#261d2d" stroke="#ffffff" strokeOpacity=".2" />
           <text textAnchor="middle" dominantBaseline="middle" fontSize="16">
             🥳
           </text>

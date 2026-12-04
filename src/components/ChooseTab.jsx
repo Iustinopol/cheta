@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Search, Pencil, Plus } from 'lucide-react'
 import api from '../backend/index.js'
-import { CATEGORIES, catById } from '../catalog.js'
+import { CATALOG, CATEGORIES, catById } from '../catalog.js'
 import { artColors } from '../art.js'
 import { lei, packOf } from '../util.js'
 import ItemForm from './ItemForm.jsx'
@@ -17,6 +17,8 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
   const myQty = picks[user.uid]?.qty || {}
   const locked = room.locked
   const q = search.trim().toLowerCase()
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const nq = norm(q)
   const name = (uid) => (uid === user.uid ? 'Tu' : room.memberNames?.[uid] || '?')
 
   const approved = items.filter((it) => it.status === 'approved')
@@ -36,11 +38,26 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
 
   const sortFn = (a, b) => a.price - b.price || a.name.localeCompare(b.name)
   let list
-  if (q) list = approved.filter((it) => `${it.name} ${it.size} ${catById[it.cat]?.label}`.toLowerCase().includes(q)).sort(sortFn)
+  if (q) list = approved.filter((it) => norm(`${it.name} ${it.size} ${catById[it.cat]?.label}`).includes(nq)).sort(sortFn)
   else if (active === '_popular')
     list = [...popular].sort((a, b) => (totals.perItem[b.id]?.who.length || 0) - (totals.perItem[a.id]?.who.length || 0) || sortFn(a, b))
   else if (active === '_mine') list = approved.filter((it) => myQty[it.id] > 0).sort(sortFn)
   else list = approved.filter((it) => it.cat === active).sort(sortFn)
+
+  // căutare și în tot catalogul: ce nu e încă în cameră se poate adăuga dintr-un click
+  const have = new Set(items.map((i) => norm(i.name)))
+  const extra = q
+    ? CATALOG.filter((c) => !have.has(norm(c.name)) && norm(`${c.name} ${c.size} ${catById[c.cat]?.label}`).includes(nq)).slice(0, 12)
+    : []
+  const addFromCatalog = async (c) => {
+    const { id, ...data } = c
+    await api.addItem(room.id, {
+      ...data,
+      status: isHost ? 'approved' : 'pending',
+      proposedBy: user.uid,
+      proposedByName: user.name,
+    })
+  }
 
   const setQty = (it, n) => {
     if (locked) return
@@ -78,7 +95,7 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
         <div className="notice">⏳ Propunerile tale așteaptă aprobarea hostului: {myPending.map((i) => i.name).join(', ')}</div>
       )}
 
-      {list.length === 0 && <p className="muted center">Nimic aici. Încearcă altă categorie sau altă căutare.</p>}
+      {list.length === 0 && !extra.length && <p className="muted center">Nimic aici. Încearcă altă categorie sau altă căutare.</p>}
 
       <div className="grid">
         {list.map((it, idx) => {
@@ -159,6 +176,30 @@ export default function ChooseTab({ room, items, picks, totals, user, isHost, on
           )
         })}
       </div>
+
+      {extra.length > 0 && !locked && (
+        <>
+          <h3 className="cat-extra">📚 Din catalog — nu sunt încă în cameră</h3>
+          <div className="grid">
+            {extra.map((c, idx) => (
+              <article key={c.id} className="pcard ghost" style={{ '--i': idx }}>
+                <div className="stage">
+                  <ProductArt item={c} size={136} />
+                </div>
+                <div className="name">{c.name}</div>
+                <div className="meta">
+                  {c.size} · <span className="price">{lei(c.price)}</span>
+                </div>
+                <div className="foot">
+                  <button className="add-btn" onClick={() => addFromCatalog(c)}>
+                    <Plus size={18} /> {isHost ? 'Adaugă' : 'Propune'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
 
       {!locked && (
         <button className="secondary" style={{ marginTop: 6 }} onClick={() => setProposing(true)}>

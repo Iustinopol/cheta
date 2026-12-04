@@ -60,6 +60,13 @@ export default function App() {
           <Home user={user} />
         )}
       </main>
+      <p className="credit">
+        Poze produse:{' '}
+        <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">
+          Open Food Facts
+        </a>{' '}
+        (CC BY-SA)
+      </p>
     </div>
   )
 }

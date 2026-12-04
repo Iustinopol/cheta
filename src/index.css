@@ -6,25 +6,25 @@
   TYPE    Fraunces pentru titluri, Plus Jakarta Sans pentru restul
 */
 :root {
-  --bg: #f4efc4;
-  --bg2: #ece9b8;
-  --card: #fffdf2;
-  --card2: #fbf5dc;
-  --line: #3a28301a;
-  --line2: #3a283030;
-  --text: #3a2830;
-  --muted: #7a6a62;
+  --bg: #17111c;
+  --bg2: #201827;
+  --card: #261d2d;
+  --card2: #31263a;
+  --line: #ffffff14;
+  --line2: #ffffff26;
+  --text: #f7efe1;
+  --muted: #b2a3a6;
   --gold: #f5a524;
   --gold-hi: #ffd36b;
   --gold-lo: #e08a00;
-  --pink: #e94b8a;
-  --ok: #2fa65a;
-  --warn: #d98a00;
-  --bad: #d8434a;
+  --pink: #ff5c9a;
+  --ok: #45c972;
+  --warn: #f2a92e;
+  --bad: #ff6b6b;
   --radius: 20px;
-  --shadow: 0 10px 28px -14px #3a283055;
+  --shadow: 0 14px 32px -14px #000000aa;
   --display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -42,9 +42,9 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(900px 520px at 50% -120px, #fff8d8, transparent 70%),
-    radial-gradient(800px 600px at 0% 110%, #cfe6a8, transparent 60%),
-    radial-gradient(800px 600px at 100% 110%, #cfe6a8, transparent 60%),
+    radial-gradient(900px 520px at 50% -160px, #f5a52433, transparent 70%),
+    radial-gradient(700px 560px at 0% 110%, #ff5c9a22, transparent 60%),
+    radial-gradient(700px 560px at 100% 110%, #9ccf5a1f, transparent 60%),
     var(--bg);
   background-attachment: fixed;
   font-size: 16px;
@@ -102,7 +102,7 @@ a {
 }
 .logo img {
   border-radius: 9px;
-  box-shadow: 0 4px 14px -6px #3a283050;
+  box-shadow: 0 4px 14px -6px #00000050;
 }
 .logo span {
   color: var(--text);
@@ -213,7 +213,7 @@ select {
   font: inherit;
   font-size: 16px;
   color: var(--text);
-  background: #3a283026;
+  background: #ffffff26;
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px 14px;
@@ -286,7 +286,7 @@ button:disabled {
   border-radius: 18px;
 }
 .secondary {
-  background: #3a28300d;
+  background: #ffffff0d;
   border-color: var(--line);
 }
 .secondary:hover {
@@ -314,7 +314,7 @@ button:disabled {
   padding: 7px 12px;
   min-height: 36px;
   font-size: 0.82rem;
-  background: #3a28300d;
+  background: #ffffff0d;
   border: 1px solid var(--line);
   white-space: nowrap;
   border-radius: 12px;
@@ -343,7 +343,7 @@ button:disabled {
 }
 .seg {
   display: flex;
-  background: #3a283026;
+  background: #ffffff26;
   border-radius: 14px;
   padding: 4px;
   gap: 4px;
@@ -358,7 +358,7 @@ button:disabled {
 .seg button.on {
   background: var(--card2);
   color: var(--text);
-  box-shadow: 0 2px 8px #3a283033;
+  box-shadow: 0 2px 8px #00000033;
 }
 .seg.sm button {
   white-space: nowrap;
@@ -381,7 +381,7 @@ button:disabled {
   vertical-align: middle;
 }
 .pill.dim {
-  background: #3a283010;
+  background: #ffffff10;
   color: var(--muted);
 }
 .pill.warn {
@@ -394,7 +394,7 @@ button:disabled {
 }
 .code {
   font-family: ui-monospace, Menlo, monospace;
-  background: #3a283026;
+  background: #ffffff26;
   border: 1px dashed var(--line2);
   padding: 3px 9px;
   border-radius: 10px;
@@ -477,7 +477,7 @@ button:disabled {
   margin: 6px 0 22px;
 }
 .how div {
-  background: #3a283008;
+  background: #ffffff08;
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 12px 8px;
@@ -563,7 +563,7 @@ button:disabled {
   display: block;
   height: 5px;
   border-radius: 99px;
-  background: #3a283014;
+  background: #ffffff14;
   margin-bottom: 6px;
 }
 .phase.done {
@@ -632,11 +632,11 @@ button:disabled {
   gap: 2px;
   padding: 6px;
   border-radius: 24px;
-  background: #fffdf2e6;
+  background: #2a2030e6;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line2);
-  box-shadow: 0 16px 40px -10px #3a283050;
+  box-shadow: 0 16px 40px -10px #00000050;
   z-index: 30;
 }
 .bottom-nav button {
@@ -706,7 +706,7 @@ button:disabled {
   min-height: 40px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #3a28300b;
+  background: #ffffff0b;
   border: 1px solid var(--line);
   color: var(--text);
   font-weight: 600;
@@ -718,7 +718,7 @@ button:disabled {
   border-color: var(--gold);
 }
 .chips button .n {
-  background: #3a28301f;
+  background: #ffffff1f;
   border-radius: 99px;
   padding: 0 7px;
   font-size: 0.72rem;
@@ -757,7 +757,7 @@ button:disabled {
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 75%, var(--tint, #3a283014), transparent 68%);
+  background: radial-gradient(circle at 50% 75%, var(--tint, #ffffff14), transparent 68%);
 }
 .pcard .name {
   font-weight: 700;
@@ -801,7 +801,7 @@ button:disabled {
   width: 100%;
   min-height: 44px;
   border-radius: 14px;
-  background: #3a283010;
+  background: #ffffff10;
   border: 1px solid var(--line);
 }
 .add-btn:hover {
@@ -820,7 +820,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #3a283026;
+  background: #ffffff26;
   border: 1px solid var(--line2);
   border-radius: 14px;
 }
@@ -856,11 +856,11 @@ button:disabled {
   gap: 12px;
   padding: 10px 10px 10px 16px;
   border-radius: 20px;
-  background: linear-gradient(120deg, #fffdf2f2, #fff1f6f2);
+  background: linear-gradient(120deg, #2a2030f2, #3a2236f2);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--line2);
-  box-shadow: 0 12px 30px -10px #3a283050;
+  box-shadow: 0 12px 30px -10px #00000050;
   z-index: 29;
   animation: rise 0.25s ease-out;
 }
@@ -885,7 +885,7 @@ button:disabled {
   gap: 10px;
 }
 .stat {
-  background: #3a283008;
+  background: #ffffff08;
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 12px;
@@ -910,7 +910,7 @@ button:disabled {
 .progress {
   height: 8px;
   width: 100%;
-  background: #3a283026;
+  background: #ffffff26;
   border-radius: 99px;
   overflow: hidden;
 }
@@ -1016,7 +1016,7 @@ details.fold[open] > summary::after {
   margin-top: 6px;
   padding: 10px;
   border-radius: 14px;
-  background: #3a28301f;
+  background: #ffffff1f;
   border: 1px dashed var(--line2);
 }
 .host-ctl .lbl {
@@ -1050,7 +1050,7 @@ label.inline input {
   font-size: 1.6rem;
 }
 .summary {
-  background: #3a283026;
+  background: #ffffff26;
   border-radius: 14px;
   padding: 14px;
   font-size: 0.82rem;
@@ -1199,7 +1199,7 @@ label.inline input {
   gap: 2px;
   font-size: 0.78rem;
   min-height: 58px;
-  background: #3a28300d;
+  background: #ffffff0d;
   border: 1px solid var(--line);
 }
 .status {
@@ -1268,7 +1268,7 @@ label.inline input {
 .modal-bg {
   position: fixed;
   inset: 0;
-  background: #3a283044;
+  background: #ffffff44;
   backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-end;
@@ -1314,7 +1314,7 @@ label.inline input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #3a283026;
+  background: #ffffff26;
 }
 .dots i.on {
   background: var(--gold);
@@ -1426,7 +1426,7 @@ body::before {
 }
 .pcard:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 34px -18px #3a283066;
+  box-shadow: 0 18px 34px -18px #00000066;
 }
 .pcard .stage {
   position: relative;
@@ -1435,7 +1435,7 @@ body::before {
 .pcard .stage .art {
   transform-origin: 50% 100%;
   transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1);
-  filter: drop-shadow(0 6px 8px #3a283026);
+  filter: drop-shadow(0 6px 8px #00000026);
 }
 .pcard:hover .stage .art {
   transform: translateY(-6px) rotate(-5deg) scale(1.04);
@@ -1534,7 +1534,7 @@ body::before {
   width: 100%;
   height: 100%;
   transition: transform 4.2s cubic-bezier(.12, .7, .1, 1);
-  filter: drop-shadow(0 14px 22px #3a283040);
+  filter: drop-shadow(0 14px 22px #00000040);
 }
 .wheel-pin {
   position: absolute;
@@ -1582,4 +1582,54 @@ body::before {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- căutare ---------- */
+.head-btns {
+  display: flex;
+  gap: 6px;
+}
+.find-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  min-height: 0;
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #241a06;
+  background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+  box-shadow: 0 8px 18px -10px var(--gold);
+  border: 0;
+}
+.searchbar input:focus {
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 0 6px #f5a52433;
+}
+.cat-extra {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.pcard.ghost {
+  border-style: dashed;
+}
+
+/* poze reale cu produsele */
+.art.photo {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 10px 10px #000000aa) drop-shadow(0 0 1px #0008);
+}
+.pcard .stage .art.photo {
+  filter: drop-shadow(0 12px 12px #000000aa);
+}
+.credit {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  opacity: 0.7;
+  margin: 18px 0 90px;
 }

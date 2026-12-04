@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { artKind, emojiFor } from '../art.js'
 import { SHAPES, CAT_DEFAULT, BRAND } from '../bottles.js'
+import { PHOTOS } from '../photos.js'
 
 // formă din ambalaj, pentru produsele adăugate de oameni
 const KIND_SHAPE = { can: 'can', beerbottle: 'longneck', wine: 'bordeaux', fizz: 'champagne', spirit: 'tall', pet: 'pet', carton: 'carton', box: 'box' }
@@ -43,7 +44,23 @@ function fitText(t, w, size) {
 
 export default function ProductArt({ item, size = 72 }) {
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const look = lookFor(item)
+  const photo = PHOTOS[item.name]
+  const look = photo ? null : lookFor(item)
+
+  if (photo) {
+    return (
+      <img
+        className="art photo"
+        src={`./drinks/${photo}`}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+        style={{ height: size, maxWidth: size * 0.95 }}
+      />
+    )
+  }
 
   if (!look) {
     return (
