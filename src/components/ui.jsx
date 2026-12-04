@@ -24,7 +24,7 @@ export function Avs({ people, max = 4, size = 26 }) {
 }
 
 export function celebrate() {
-  const colors = ['#e9c77b', '#f8e6b8', '#ff5d7d', '#5ee0a0', '#ffffff']
+  const colors = ['#f5a524', '#ffd36b', '#e94b8a', '#2fa65a', '#5ab0f0']
   const opts = { colors, disableForReducedMotion: true, zIndex: 100 }
   confetti({ ...opts, particleCount: 90, spread: 75, origin: { y: 0.7 } })
   setTimeout(() => confetti({ ...opts, particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.8 } }), 180)

@@ -91,7 +91,7 @@ export default function PayTab({ room, totals, user, isHost }) {
           {me.status === 'refund' ? (
             <>
               <div className="muted small">Primești înapoi de la {room.hostName}</div>
-              <div className="big" style={{ color: '#7cc4ff' }}>
+              <div className="big" style={{ color: '#2f78b7' }}>
                 {lei(me.refund)}
               </div>
               <p className="muted small">
