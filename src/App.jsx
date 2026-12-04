@@ -61,9 +61,13 @@ export default function App() {
         )}
       </main>
       <p className="credit">
-        Poze produse:{' '}
+        Desene după poze de la{' '}
         <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">
           Open Food Facts
+        </a>{' '}
+        și{' '}
+        <a href="./drinks/CREDITS.txt" target="_blank" rel="noreferrer">
+          Wikimedia Commons
         </a>{' '}
         (CC BY-SA)
       </p>

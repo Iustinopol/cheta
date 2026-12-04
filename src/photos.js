@@ -1,6 +1,17 @@
-// Poze reale (decupate) cu produsele. Sursa: Open Food Facts, licență CC BY-SA 3.0.
+// Desene făcute din poze reale (decupate + stilizate). Surse: Open Food Facts și Wikimedia Commons, vezi public/drinks/CREDITS.txt.
 // Produsele fără poză folosesc desenul din bottles.js.
 export const PHOTOS = {
+  "Ciuc": "ciuc.webp",
+  "Carlsberg": "carlsberg.webp",
+  "Somersby (cidru)": "somersby-cidru.webp",
+  "Negru de Purcari": "negru-de-purcari.webp",
+  "Smirnoff": "smirnoff.webp",
+  "Wyborowa": "wyborowa.webp",
+  "Teacher's": "teacher-s.webp",
+  "Kraken Black Spiced": "kraken-black-spiced.webp",
+  "Campari": "campari.webp",
+  "Schweppes Bitter Lemon": "schweppes-bitter-lemon.webp",
+  "Burn": "burn.webp",
   "Ursus": "ursus.webp",
   "Bergenbier": "bergenbier.webp",
   "Skol": "skol.webp",
