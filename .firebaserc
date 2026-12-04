@@ -1,3 +1,7 @@
 {
-  "projects": { "default": "cheta-app-ro" }
+  "projects": {
+    "default": "cheta-app-ro"
+  },
+  "targets": {},
+  "etags": {}
 }
