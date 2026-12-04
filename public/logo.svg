@@ -1,57 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#1b4434"/>
-      <stop offset="1" stop-color="#071510"/>
-    </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f8e6b8"/>
-      <stop offset=".55" stop-color="#e9c77b"/>
-      <stop offset="1" stop-color="#b8913f"/>
-    </linearGradient>
-    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff1c9"/>
-      <stop offset=".5" stop-color="#e9c77b"/>
-      <stop offset="1" stop-color="#a87f30"/>
-    </linearGradient>
-    <clipPath id="bowl">
-      <path d="M128 232 Q134 338 256 342 Q378 338 384 232 Z"/>
-    </clipPath>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#4a3aa8"/><stop offset="1" stop-color="#120c34"/></radialGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".45" stop-color="#f3cf6e"/><stop offset="1" stop-color="#c8902a"/></linearGradient>
+    <radialGradient id="coin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff4cf"/><stop offset=".45" stop-color="#f2c75a"/><stop offset="1" stop-color="#b37a1c"/></radialGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
+    <g id="c"><circle r="22" fill="#9c6814"/><circle r="20" cy="-3" fill="url(#coin)"/><circle r="13" cy="-3" fill="none" stroke="#c48f2b" stroke-width="2.5"/></g>
   </defs>
-
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-
-  <!-- lichidul din cupă -->
-  <g clip-path="url(#bowl)">
-    <rect x="100" y="262" width="320" height="100" fill="url(#gold)"/>
-    <path d="M100 262 Q180 250 256 262 T420 262 V270 H100 Z" fill="#f8e6b8" opacity=".85"/>
-    <circle cx="214" cy="300" r="6" fill="#fff6dc" opacity=".8"/>
-    <circle cx="300" cy="312" r="4.5" fill="#fff6dc" opacity=".7"/>
-    <circle cx="258" cy="290" r="3.5" fill="#fff6dc" opacity=".8"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(1.22) translate(-256 -200)">
+    <g filter="url(#sh)">
+      <g transform="rotate(-16 220 330)">
+        <path d="M180 92 h64 l-8 140 q-24 26 -48 0 z" fill="#fff" opacity=".25"/>
+        <path d="M184 150 h56 l-4 82 q-24 26 -48 0 z" fill="url(#liq)"/>
+        <path d="M180 92 h64 l-8 140 q-24 26 -48 0 z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        <rect x="206" y="250" width="12" height="76" rx="6" fill="#fff"/>
+        <ellipse cx="212" cy="330" rx="44" ry="10" fill="#fff"/>
+        <path d="M192 112 v90" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <g transform="rotate(16 292 330)">
+        <path d="M268 92 h64 l-8 140 q-24 26 -48 0 z" fill="#fff" opacity=".25"/>
+        <path d="M272 150 h56 l-4 82 q-24 26 -48 0 z" fill="url(#liq)"/>
+        <path d="M268 92 h64 l-8 140 q-24 26 -48 0 z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        <rect x="294" y="250" width="12" height="76" rx="6" fill="#fff"/>
+        <ellipse cx="300" cy="330" rx="44" ry="10" fill="#fff"/>
+        <path d="M280 112 v90" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      </g>
+    </g>
+    <g fill="#f3cf6e">
+      <circle cx="256" cy="62" r="9"/><circle cx="228" cy="48" r="6"/><circle cx="286" cy="46" r="7"/><circle cx="214" cy="70" r="4"/><circle cx="300" cy="72" r="5"/>
+    </g>
+    <use href="#c" x="150" y="96" transform="rotate(-20 150 96)"/>
+    <use href="#c" x="368" y="110"/>
+    <path d="M410 200 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z" fill="#ff7aa0"/>
+    <path d="M96 210 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#7fd4ff"/>
   </g>
-
-  <!-- cupa de șampanie -->
-  <path d="M128 232 Q134 338 256 342 Q378 338 384 232" fill="none" stroke="#f6f1e4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="122" y1="232" x2="390" y2="232" stroke="#f6f1e4" stroke-width="12" stroke-linecap="round"/>
-  <rect x="249" y="340" width="14" height="72" rx="7" fill="#f6f1e4"/>
-  <ellipse cx="256" cy="416" rx="66" ry="13" fill="#f6f1e4"/>
-
-  <!-- stropi unde intră moneda -->
-  <path d="M232 248 l-14 -22" stroke="#ff5d7d" stroke-width="9" stroke-linecap="round"/>
-  <path d="M256 244 l0 -26" stroke="#ff5d7d" stroke-width="9" stroke-linecap="round"/>
-  <path d="M280 248 l14 -22" stroke="#ff5d7d" stroke-width="9" stroke-linecap="round"/>
-
-  <!-- moneda care cade -->
-  <g transform="rotate(-18 268 132)">
-    <ellipse cx="274" cy="136" rx="46" ry="50" fill="#8a6524"/>
-    <ellipse cx="268" cy="132" rx="46" ry="50" fill="url(#coin)"/>
-    <ellipse cx="268" cy="132" rx="31" ry="35" fill="none" stroke="#a87f30" stroke-width="6"/>
-    <text x="268" y="148" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="46" fill="#8a6524">L</text>
-  </g>
-  <!-- linii de mișcare -->
-  <path d="M236 64 l-6 -24 M268 56 l-2 -24" stroke="#e9c77b" stroke-width="8" stroke-linecap="round" opacity=".6"/>
-
-  <!-- sclipire -->
-  <path d="M376 146 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9 z" fill="#ff5d7d"/>
-  <path d="M140 162 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#f8e6b8" opacity=".8"/>
 </svg>
