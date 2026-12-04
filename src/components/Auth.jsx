@@ -12,6 +12,7 @@ const ERRORS = {
   'auth/missing-password': 'Scrie parola.',
   'auth/user-not-found': 'Nu există cont cu acest email. Fă-ți unul la „Cont nou”.',
   'auth/wrong-password': 'Email sau parolă greșită.',
+  'permission-denied': 'Nu s-a putut salva. Reîncarcă pagina și mai încearcă o dată.',
   'auth/operation-not-allowed': 'Login-ul cu email nu e activ încă. Încearcă cu Google.',
 }
 const msg = (e) => ERRORS[e?.code] || e?.message || 'A apărut o eroare.'
