@@ -27,7 +27,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <a href="#/" className="logo" aria-label="Facem chetă – acasă">
-          <img src="./logo.svg" alt="" width="42" height="42" />
+          <img src="./logo.png" alt="" width="42" height="42" />
           <span>
             Facem <b>chetă</b>
           </span>

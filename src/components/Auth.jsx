@@ -20,7 +20,7 @@ const msg = (e) => ERRORS[e?.code] || e?.message || 'A apărut o eroare.'
 function Hero() {
   return (
     <div className="hero">
-      <img src="./logo.svg" alt="Facem chetă" width="120" height="120" style={{ borderRadius: 28, boxShadow: "0 14px 40px -10px #000c", margin: "8px auto 4px", display: "block" }} />
+      <img src="./logo.png" alt="Facem chetă" width="200" height="200" style={{ borderRadius: 36, boxShadow: "0 14px 40px -10px #000c", margin: "8px auto 4px", display: "block" }} />
       <Shelf />
       <h1>
         Petrecerea se <em>organizează singură</em>
